@@ -6,6 +6,7 @@ import { Clock } from './player/clock';
 import { createRobots } from './robots';
 import { buildTape, type Tape } from './match/tape';
 import { FOULS, tapeFile, TAPES } from './match/tapeList';
+import { keepOffline, useNewVersion } from './offline';
 import { matchClock } from './rules';
 import { buildEndgame } from './scenarios/endgame';
 import { buildFlower } from './scenarios/flower';
@@ -68,7 +69,9 @@ async function start() {
   ui = new Ui(root, teams, scenario, clock, {
     selectView: (id) => selectView(id),
     // A fresh start is the simplest way to change everything at once; it also works in the one-file page.
-    selectDemo: (next) => { location.hash = next; location.reload(); },
+    // It is also a good moment to move to a newer version, if one is waiting.
+    selectDemo: (next) => { location.hash = next; void useNewVersion().then(() => location.reload()); },
+    update: () => { void useNewVersion().then(() => location.reload()); },
   }, GROUPS, marks);
   await run(ui, clock, field, robot, scenario, lines);
 }
@@ -206,7 +209,7 @@ async function run(ui: Ui, clock: Clock, field: FieldData, robot: RobotData, sce
   ui.setStatus(null);
 }
 
-start().catch((e: unknown) => {
+start().then(() => keepOffline((s) => ui?.showOffline(s))).catch((e: unknown) => {
   console.error(e);
   if (!ui) root.textContent = String(e);
   ui?.setStatus('failed', e instanceof Error ? e.message : String(e));

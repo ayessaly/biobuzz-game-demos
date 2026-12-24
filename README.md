@@ -22,8 +22,11 @@ Unofficial, watch-only 3D study tool for the FTC 2026-27 game. Nobody drives: ev
 ## Publishing
 GitHub Pages serves the branch `gh-pages`, which holds only the contents of `dist/` after `npm run build`. All paths are relative, so any repository name works.
 
+## Without internet
+On the first visit the browser saves the whole site (`scripts/sw.js`, file list written by `scripts/offline.mjs`). After that it opens from the saved copy. Every changed build gets a new version: the browser fetches it in the background when online, and the page offers "Update now" or switches at the next demo change.
+
 ## Credits
 Unofficial, non-commercial study tool. Not made or endorsed by FIRST, goBILDA or REV Robotics. Field and game elements: FIRST. StarterBot: goBILDA. Control Hub, battery and switch: REV Robotics. The models are simplified copies and are not ours to license: see `LICENCES.md`. The Java programs in `autosim/opmodes` are drafts, tested only in the simulator.
 
 ## Robot page button
-It opens the Control Hub's own page (`http://192.168.43.1:8080/`) in a new tab. Read in FTC SDK 12.0 (RobotServer, OnBotJava): the hub sends no CORS headers, so a browser lets another page open it but not read from it. We do not send code from this page: it could not see whether the upload worked. Not tried on a real hub.
+One press opens the Control Hub's own page (`http://192.168.43.1:8080/`) in a new tab and leaves the Wi-Fi help open in this one. Read in FTC SDK 12.0 (RobotServer, OnBotJava): the hub sends no CORS headers, so a browser lets another page open it but not read from it. We do not send code from this page: it could not see whether the upload worked. Not tried on a real hub.

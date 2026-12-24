@@ -2,12 +2,13 @@
 import type { Team } from '../config/teams';
 import { isLocalCopy, type Alliance } from '../data';
 import { SPEEDS, type Clock } from '../player/clock';
+import type { OfflineState } from '../offline';
 import type { Call, Scenario, SceneKey, ViewId } from '../state';
 import { setRaw, setText, text, type Key, type Lang } from './i18n';
 import { clockText, manualName, Scoreboard } from './scoreboard';
 import './style.css';
 
-export interface UiActions { selectView(id: ViewId): void; selectDemo(key: SceneKey): void }
+export interface UiActions { selectView(id: ViewId): void; selectDemo(key: SceneKey): void; update(): void }
 /** A scoring event on the timeline. */
 export interface TimelineMark { t: number; alliance: Alliance; clock: number; label: Key }
 
@@ -69,6 +70,8 @@ export class Ui {
   private readonly marks = el('div', 'marks');
   private readonly manual = el('span', 'manual');
   private readonly status = el('p', 'status');
+  private readonly toast = el('div', 'toast');
+  private readonly offline = el('p', 'small');
   private readonly time = el('span', 'time');
   private readonly range = el('input');
   private readonly playBtn = button('icon primary');
@@ -92,15 +95,30 @@ export class Ui {
       const save = name(el('a', 'tool', icon(ICON.download), t(el('span'), 'download')), 'downloadHint');
       save.href = DOWNLOAD;
       save.download = DOWNLOAD;
+      // Browsers download from the network, not from the saved copy. Once the site is saved, hand the file over ourselves: works without internet.
+      save.addEventListener('click', (e) => {
+        if (!navigator.serviceWorker?.controller || save.href.startsWith('blob:')) return;
+        e.preventDefault();
+        void fetch(DOWNLOAD).then((r) => r.blob()).then((b) => {
+          save.href = URL.createObjectURL(b);
+          save.click();
+          const used = save.href;
+          save.href = DOWNLOAD;
+          setTimeout(() => URL.revokeObjectURL(used), 60_000);
+        });
+      });
       tools.append(save);
     }
-    const robot = name(button('tool'), 'robotPage');
-    robot.append(icon(ICON.robot), t(el('span'), 'robotPage'));
-    const link = el('a', 'tool primary', t(el('span'), 'robotOpen'));
-    link.href = ROBOT_PAGE;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    const dialog = (opener: HTMLButtonElement, title: Key, ...content: HTMLElement[]) => {
+    const robotLink = (cls: string, ...content: Node[]) => {
+      const a = el('a', cls, ...content);
+      a.href = ROBOT_PAGE;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      return a;
+    };
+    // One press opens the robot's page. The help stays behind in this tab, for when that page does not load.
+    const robot = name(robotLink('tool', icon(ICON.robot), t(el('span'), 'robotPage')), 'robotHint');
+    const dialog = (opener: HTMLElement, title: Key, ...content: HTMLElement[]) => {
       const close = t(button(), 'close');
       const d = name(el('dialog', 'panel', t(el('h2'), title), ...content, close), title);
       opener.addEventListener('click', () => d.showModal());
@@ -109,7 +127,7 @@ export class Ui {
       d.addEventListener('keydown', (e) => e.stopPropagation());
       return d;
     };
-    const robotPanel = dialog(robot, 'robotPage', el('ol', '', t(el('li'), 'robotStep1'), t(el('li'), 'robotStep2')), el('p', 'go', link, ltr(ROBOT_PAGE)), t(el('p', 'small'), 'robotNote'));
+    const robotPanel = dialog(robot, 'robotPage', t(el('p'), 'robotIntro'), el('ol', '', t(el('li'), 'robotStep1'), t(el('li'), 'robotStep2')), el('p', 'go', robotLink('tool primary', t(el('span'), 'robotOpen')), ltr(ROBOT_PAGE)), t(el('p', 'small'), 'robotNote'), ...(isLocalCopy ? [] : [t(this.offline, 'offlineNot')]));
     const aboutPanel = dialog(about, 'about', t(el('p'), 'about1'), t(el('p'), 'about2'), el('ul', '', t(el('li'), 'creditFirst'), t(el('li'), 'creditGobilda'), t(el('li'), 'creditRev')));
     tools.append(robot, this.langBtn);
     header.append(tools, robotPanel, aboutPanel);
@@ -153,7 +171,9 @@ export class Ui {
     this.call.hidden = this.slow.hidden = true;
     this.call.setAttribute('role', 'status');
     if (scenario.calls?.length) { this.stage.classList.add('fouls'); this.stage.append(this.call, t(this.slow, 'slowMotion')); }
-    this.stage.append(this.status);
+    this.toast.hidden = true;
+    this.toast.setAttribute('role', 'status');
+    this.stage.append(this.status, this.toast);
 
     // cameras
     const nav = name(el('nav', 'views'), 'views');
@@ -219,6 +239,23 @@ export class Ui {
     if (key) { setText(this.status, this.lang, key); if (detail) this.status.append(' ', ltr(detail)); }
   }
 
+  /** Tells people that the page is saved, or that a newer one waits. */
+  showOffline(state: OfflineState) {
+    const say = (e: HTMLElement, key: Key) => { const old = this.texts.find(([x]) => x === e); if (old) old[1] = key; else this.texts.push([e, key]); setText(e, this.lang, key); return e; };
+    say(this.offline, 'offlineReady');
+    if (state === 'ready') return;
+    const close = button();
+    close.addEventListener('click', () => { this.toast.hidden = true; });
+    const parts: HTMLElement[] = [say(el('p'), state === 'saved' ? 'offlineSaved' : 'offlineUpdate')];
+    if (state === 'update') {
+      const use = say(button('primary'), 'offlineUse');
+      use.addEventListener('click', () => this.actions.update());
+      parts.push(use);
+    } else setTimeout(() => { if (close.isConnected) this.toast.hidden = true; }, 8000);
+    this.toast.replaceChildren(...parts, say(close, 'close'));
+    this.toast.hidden = false;
+  }
+
   showView(id: ViewId) {
     for (const [k, b] of this.views) b.setAttribute('aria-pressed', String(k === id));
   }
@@ -268,7 +305,10 @@ export class Ui {
     html.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.title = text(lang, 'title');
     for (const [e, k] of this.texts) setText(e, lang, k);
-    for (const [e, k, s] of this.names) e.setAttribute('aria-label', s ? `${text(lang, k)} ${s}` : text(lang, k));
+    for (const [e, k, s] of this.names) {
+      e.setAttribute('aria-label', s ? `${text(lang, k)} ${s}` : text(lang, k));
+      if (e.classList.contains('tool')) e.title = text(lang, k);
+    }
     for (const [o, k] of this.options) o.textContent = text(lang, k);
     for (const [g, k] of this.groups) g.label = text(lang, k);
     this.scoreboard.setLang(lang);

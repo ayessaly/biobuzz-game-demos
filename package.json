@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/single.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/single.mjs && node scripts/offline.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "tapes": "vite build --ssr scripts/tapes.ts --outDir node_modules/.autosim --logLevel error && node node_modules/.autosim/tapes.js",
