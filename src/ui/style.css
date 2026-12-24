@@ -245,6 +245,8 @@ select.clip option { color: var(--ink); background: var(--paper); }
 }
 @media (max-width: 760px), (max-height: 760px), (pointer: coarse) { .keys { display: none; } }
 
+@media (min-width: 761px) and (max-width: 1260px) { .cat { font-size: 0.6875rem; } }
+@media (min-width: 761px) and (max-width: 1060px) { .cat { font-size: 0.625rem; letter-spacing: -0.01em; } .cats { gap: 4px; } }
 @media (min-width: 761px) and (max-width: 940px) {
   .views { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
   .views button { padding: 0 2px; font-size: 0.9rem; line-height: 1.15; }
