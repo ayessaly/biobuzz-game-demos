@@ -1,0 +1,9 @@
+{
+  "note": "Random numbers that belong to no FTC team: FTCScout answered 'No team with number' for each on 2026-12-23. Check again each season.",
+  "robots": [
+    { "id": "red1", "alliance": "red", "number": "56138" },
+    { "id": "red2", "alliance": "red", "number": "79772" },
+    { "id": "blue1", "alliance": "blue", "number": "45932" },
+    { "id": "blue2", "alliance": "blue", "number": "83328" }
+  ]
+}

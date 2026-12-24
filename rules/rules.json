@@ -1,0 +1,748 @@
+{
+ "meta": {
+  "game": "BIOBUZZ presented by RTX",
+  "season": "2026-2027",
+  "status": "APPROVED 2026-12-23",
+  "read_on": "2026-12-23",
+  "documents": {
+   "CM": {
+    "title": "FIRST Tech Challenge Competition Manual",
+    "version": "TU14",
+    "date": "2026-12-17",
+    "pages": 175,
+    "url": "https://ftc-resources.firstinspires.org/ftc/game/manual"
+   },
+   "CHECK": {
+    "title": "Field Acceptance Checklist",
+    "version": "26-27.3",
+    "date": "2026-10-31",
+    "url": "https://ftc-resources.firstinspires.org/ftc/field/field-check"
+   },
+   "SETUP": {
+    "title": "Event Field Setup Guide",
+    "version": "V1.0",
+    "date": "2026-09-12",
+    "url": "https://ftc-resources.firstinspires.org/ftc/field/eventfieldguide"
+   },
+   "REF": {
+    "title": "Referee Training",
+    "version": "V26-27.2",
+    "date": "read 2026-12-23",
+    "url": "https://info.firstinspires.org/hubfs/web/program/ftc/Referee_Training.pdf"
+   }
+  },
+  "qa": "https://game-qa.firstinspires.org/boards/2027/FTC/QA (read 2026-12-23)",
+  "team_updates_read": "TU00 to TU14 (combined file)"
+ },
+ "match": {
+  "periods": [
+   {
+    "id": "auto",
+    "seconds": 30,
+    "en": "Autonomous (AUTO): robots run on their own, no driver control",
+    "ref": {
+     "doc": "CM",
+     "rule": "10.4",
+     "page": 85,
+     "version": "TU14"
+    }
+   },
+   {
+    "id": "transition",
+    "seconds": 8,
+    "en": "Transition: no powered robot movement",
+    "ref": {
+     "doc": "CM",
+     "rule": "10.4 and G403",
+     "page": "85, 107",
+     "version": "TU14"
+    }
+   },
+   {
+    "id": "teleop",
+    "seconds": 120,
+    "en": "Driver-controlled (TELEOP)",
+    "ref": {
+     "doc": "CM",
+     "rule": "10.4",
+     "page": 85,
+     "version": "TU14"
+    }
+   }
+  ],
+  "alliances": {
+   "count": 2,
+   "teams_each": 2,
+   "ref": {
+    "doc": "CM",
+    "rule": "10",
+    "page": 81,
+    "version": "TU14"
+   }
+  },
+  "red_side": "left, seen from the audience",
+  "red_side_ref": {
+   "doc": "CM",
+   "rule": "9.5",
+   "page": 68,
+   "version": "TU14"
+  },
+  "cues": [
+   {
+    "at": "2:30",
+    "en": "Match starts"
+   },
+   {
+    "at": "2:00",
+    "en": "AUTO ends, then the 8 s transition"
+   },
+   {
+    "at": "2:00",
+    "en": "TELEOP begins"
+   },
+   {
+    "at": "1:00",
+    "en": "FLOWER ownership unlocked, all remaining NECTAR may enter"
+   },
+   {
+    "at": "0:20",
+    "en": "Final 20 seconds"
+   },
+   {
+    "at": "0:00",
+    "en": "Match ends"
+   }
+  ],
+  "cues_ref": {
+   "doc": "CM",
+   "rule": "Table 9-1, G426",
+   "page": "79, 117",
+   "version": "TU14"
+  }
+ },
+ "scoring": [
+  {
+   "id": "leave",
+   "en": "LEAVE",
+   "auto": 3,
+   "teleop": null,
+   "per": "robot",
+   "condition": "At the end of AUTO the robot is not touching the perimeter wall. Leaving and then touching the wall again earns nothing.",
+   "assessed": "End of AUTO",
+   "limits": "Once per robot, so at most 6 per alliance",
+   "ref": {
+    "doc": "CM",
+    "rule": "10.5.4, 10.5 F, Table 10-2, Q&A 21, 52",
+    "page": "90, 86, 91",
+    "version": "TU14"
+   }
+  },
+  {
+   "id": "park",
+   "en": "PARK",
+   "auto": 5,
+   "teleop": 5,
+   "per": "robot",
+   "condition": "The robot is at least partially in its own alliance's LOADING ZONE.",
+   "assessed": "AUTO: end of AUTO. TELEOP: end of the match",
+   "limits": "Once per robot in each period, so at most 10 + 10 per alliance",
+   "ref": {
+    "doc": "CM",
+    "rule": "10.5.4, 10.5 F-G, Table 10-2",
+    "page": "90, 86, 91",
+    "version": "TU14"
+   }
+  },
+  {
+   "id": "hive_tip",
+   "en": "HIVE TIP",
+   "auto": 20,
+   "teleop": 20,
+   "per": "tip",
+   "condition": "The HIVE moves from one stable position to the other, the lower CELL becomes the upper one, and the other damper then touches the frame. Any cause scores for that HIVE's alliance, but launching into the upward CELL is the only legal way (G417).",
+   "assessed": "All through the match, until everything is at rest after the end. A tip completed before TELEOP starts counts as AUTO. A tip already under way at 0:00 still counts",
+   "limits": "No maximum given",
+   "ref": {
+    "doc": "CM",
+    "rule": "10.5.1, 10.5 A-B, Table 10-2, Q&A 54, 59, 68",
+    "page": "87, 86, 91",
+    "version": "TU14"
+   }
+  },
+  {
+   "id": "cell_remaining",
+   "en": "POLLEN or NECTAR left in a CELL",
+   "auto": null,
+   "teleop": 2,
+   "per": "ball",
+   "condition": "The ball is in the alliance's upward-facing CELL at the end.",
+   "assessed": "After everything is at rest at the end of the match",
+   "limits": "Upward-facing CELL only",
+   "ref": {
+    "doc": "CM",
+    "rule": "10.5.1, 10.5 C, Table 10-2",
+    "page": "87, 86, 91",
+    "version": "TU14"
+   }
+  },
+  {
+   "id": "flower_bottom",
+   "en": "Bottom NECTAR Bonus",
+   "auto": null,
+   "teleop": 5,
+   "per": "flower",
+   "condition": "The alliance's NECTAR is the lowest NECTAR in the FLOWER scoring volume.",
+   "assessed": "Through the match, final check when everything is at rest after the end",
+   "limits": "One alliance per FLOWER, 4 FLOWERS. One single NECTAR can be both bottom and top",
+   "ref": {
+    "doc": "CM",
+    "rule": "10.5.2, 10.5 D, Fig 10-5, Table 10-2",
+    "page": "88, 86, 89, 91",
+    "version": "TU14"
+   }
+  },
+  {
+   "id": "flower_owned",
+   "en": "POLLEN or NECTAR in an owned FLOWER",
+   "auto": null,
+   "teleop": 2,
+   "per": "ball",
+   "condition": "The alliance whose NECTAR is the highest NECTAR in the scoring volume owns the FLOWER. The owner scores every POLLEN and NECTAR at least partially in the scoring volume, whoever put it there.",
+   "assessed": "Through the match, final check when everything is at rest after the end",
+   "limits": "No NECTAR in the volume means no owner, so 0 points. The volume runs from the middle ring to the top ring; a ball fully below the middle ring or above the top ring does not count",
+   "ref": {
+    "doc": "CM",
+    "rule": "10.5.2, 10.5 D, Fig 10-5, Table 10-2",
+    "page": "88, 86, 89, 91",
+    "version": "TU14"
+   }
+  },
+  {
+   "id": "garden",
+   "en": "POLLEN or NECTAR in a GARDEN",
+   "auto": null,
+   "teleop": 1,
+   "per": "ball",
+   "condition": "The ball is at least partially in the GARDEN zone. Points go to the GARDEN's colour, whoever put it there, and NECTAR of either colour counts.",
+   "assessed": "End of TELEOP, when everything is at rest",
+   "limits": "Either alliance may remove balls during the match",
+   "ref": {
+    "doc": "CM",
+    "rule": "10.5.3, 10.5 E, Table 10-2",
+    "page": "89, 86, 91",
+    "version": "TU14"
+   }
+  }
+ ],
+ "ranking_points": [
+  {
+   "id": "win",
+   "rp": 3,
+   "condition": "More match points than the opponent",
+   "ref": {
+    "doc": "CM",
+    "rule": "Table 10-2",
+    "page": 91,
+    "version": "TU14"
+   }
+  },
+  {
+   "id": "tie",
+   "rp": 1,
+   "condition": "The same match points as the opponent",
+   "ref": {
+    "doc": "CM",
+    "rule": "Table 10-2",
+    "page": 91,
+    "version": "TU14"
+   }
+  },
+  {
+   "id": "swarm",
+   "rp": 1,
+   "metric": "leave+park points",
+   "threshold": 16,
+   "condition": "LEAVE + PARK points together reach 16",
+   "ref": {
+    "doc": "CM",
+    "rule": "Tables 10-2, 10-3",
+    "page": 91,
+    "version": "TU14"
+   }
+  },
+  {
+   "id": "pollinator1",
+   "rp": 1,
+   "metric": "tips",
+   "threshold": 4,
+   "condition": "At least 4 HIVE TIPS",
+   "ref": {
+    "doc": "CM",
+    "rule": "Tables 10-2, 10-3",
+    "page": 91,
+    "version": "TU14"
+   }
+  },
+  {
+   "id": "pollinator2",
+   "rp": 1,
+   "metric": "tips",
+   "threshold": 7,
+   "condition": "At least 7 HIVE TIPS",
+   "ref": {
+    "doc": "CM",
+    "rule": "Tables 10-2, 10-3",
+    "page": 91,
+    "version": "TU14"
+   }
+  }
+ ],
+ "ranking_points_note": "Thresholds are for regional championships and all other events. FIRST Championship is still TBA; Premier Events may set their own. RP exist only in Qualification Matches.",
+ "ranking_points_note_ref": {
+  "doc": "CM",
+  "rule": "Table 10-3, 13.6.3, 13.7",
+  "page": "91, 154, 156",
+  "version": "TU14"
+ },
+ "fouls": {
+  "minor": 5,
+  "major": 20,
+  "credited_to": "opponent",
+  "ref": {
+   "doc": "CM",
+   "rule": "Table 10-4",
+   "page": 92,
+   "version": "TU14"
+  }
+ },
+ "penalties": [
+  {
+   "rule": "G204",
+   "en": "Forcing the other alliance to break a rule",
+   "cost": "MAJOR each time, YELLOW if repeated; the forced alliance gets no penalty",
+   "page": 100
+  },
+  {
+   "rule": "G402",
+   "en": "Disrupting the other alliance in AUTO, such as controlling balls or touching a robot on its side",
+   "cost": "MAJOR per match; plus YELLOW CARD if STRATEGIC",
+   "page": 106
+  },
+  {
+   "rule": "G403",
+   "en": "Powered robot movement in the transition",
+   "cost": "Warning; MAJOR + YELLOW if STRATEGIC",
+   "page": 107
+  },
+  {
+   "rule": "G404",
+   "en": "Powered robot movement after the match ends",
+   "cost": "Warning; MAJOR + YELLOW if STRATEGIC",
+   "page": 107
+  },
+  {
+   "rule": "G405",
+   "en": "Deliberately throwing a ball out of the field",
+   "cost": "MAJOR per ball. Missed or blocked shots are not a foul",
+   "page": 107
+  },
+  {
+   "rule": "G407",
+   "en": "Controlling more than 4 balls at once",
+   "cost": "Warning; MAJOR + YELLOW if STRATEGIC",
+   "page": 108
+  },
+  {
+   "rule": "G408",
+   "en": "Controlling the other alliance's NECTAR",
+   "cost": "Warning; YELLOW if STRATEGIC",
+   "page": 109
+  },
+  {
+   "rule": "G409",
+   "en": "Catching or deflecting balls that spill from a tipped HIVE before they touch something else",
+   "cost": "Warning; YELLOW if STRATEGIC",
+   "page": 109
+  },
+  {
+   "rule": "G410",
+   "en": "Putting NECTAR into a FLOWER before the last 60 seconds",
+   "cost": "MAJOR per NECTAR",
+   "page": 110
+  },
+  {
+   "rule": "G411",
+   "en": "Keeping the other alliance from more than 8 balls",
+   "cost": "Warning; MAJOR + YELLOW if STRATEGIC",
+   "page": 110
+  },
+  {
+   "rule": "G416",
+   "en": "Growing beyond the size limit or deliberately dropping parts",
+   "cost": "Warning; MAJOR each time if STRATEGIC",
+   "page": 111
+  },
+  {
+   "rule": "G417",
+   "en": "Moving the HIVE in any way except launching into its upward CELL",
+   "cost": "Warning; MAJOR + YELLOW if STRATEGIC",
+   "page": 112
+  },
+  {
+   "rule": "G418",
+   "en": "Using a FLOWER wrongly: balls go in only at the top, only POLLEN comes out, only at the bottom",
+   "cost": "Warning; MAJOR + YELLOW if STRATEGIC",
+   "page": 112
+  },
+  {
+   "rule": "G419",
+   "en": "Damaging an opponent's robot",
+   "cost": "Warning; MAJOR + YELLOW if STRATEGIC, RED if it can no longer drive",
+   "page": 113
+  },
+  {
+   "rule": "G420",
+   "en": "Tipping or entangling an opponent's robot",
+   "cost": "Warning; MAJOR + YELLOW if STRATEGIC, RED in the worst cases",
+   "page": 114
+  },
+  {
+   "rule": "G421",
+   "en": "Pinning an opponent for more than 3 seconds",
+   "cost": "MAJOR, and one more MAJOR for every 3 seconds it continues",
+   "page": 115
+  },
+  {
+   "rule": "G425",
+   "en": "A drive team member touching a robot, a FIELD element, or a ball that touches a robot or tile",
+   "cost": "Warning; MAJOR + YELLOW if STRATEGIC",
+   "page": 117
+  },
+  {
+   "rule": "G426",
+   "en": "A person entering NECTAR too early",
+   "cost": "MINOR per NECTAR",
+   "page": 117
+  },
+  {
+   "rule": "G427",
+   "en": "NECTAR not entered by hand through the LOADING ZONE, touching the tile there first",
+   "cost": "MINOR per NECTAR",
+   "page": 118
+  },
+  {
+   "rule": "G428",
+   "en": "A person taking a ball off the field",
+   "cost": "MINOR per ball",
+   "page": 118
+  }
+ ],
+ "nectar_entry": {
+  "en": "Each TIP of the alliance's HIVE allows one more of its 5 NECTAR onto the field. With 60 seconds left, all that remain may enter. By hand, own colour only, first contact on the tile in the own LOADING ZONE.",
+  "ref": {
+   "doc": "CM",
+   "rule": "G426, G427",
+   "page": "117, 118",
+   "version": "TU14"
+  }
+ },
+ "start": {
+  "robot": [
+   "Fully on its own side: columns A-C red, D-F blue",
+   "Touching the perimeter wall",
+   "Not touching a FLOWER and not in its scoring volume",
+   "Not in the LOADING ZONE",
+   "Inside the 18 x 18 x 18 in starting size",
+   "Touching exactly 4 preloaded POLLEN, all on its own side",
+   "Not moving after INIT"
+  ],
+  "robot_ref": {
+   "doc": "CM",
+   "rule": "G304, R102",
+   "page": "104, 122",
+   "version": "TU14"
+  },
+  "expansion_in": [
+   18,
+   24,
+   29
+  ],
+  "expansion_ref": {
+   "doc": "CM",
+   "rule": "R105, G416",
+   "page": "123, 111",
+   "version": "TU14"
+  },
+  "possession_limit": 4,
+  "possession_ref": {
+   "doc": "CM",
+   "rule": "G407",
+   "page": 108,
+   "version": "TU14"
+  },
+  "elements": {
+   "pollen_total": 40,
+   "nectar_per_alliance": 8,
+   "pollen_each_flower": 4,
+   "pollen_each_garden": 4,
+   "pollen_each_robot": 4,
+   "nectar_in_raised_cell": 3,
+   "nectar_in_alliance_area": 5
+  },
+  "elements_ref": {
+   "doc": "CM",
+   "rule": "10.3.1, 9.8",
+   "page": "83, 84, 74",
+   "version": "TU14"
+  },
+  "absent_robot": {
+   "en": "The 4 preload POLLEN of a robot that is not there are placed at about the centre of its alliance's LOADING ZONE, against the wall."
+  },
+  "absent_robot_ref": {
+   "doc": "CM",
+   "rule": "10.3.1 A",
+   "page": 83,
+   "version": "TU14"
+  },
+  "variation": {
+   "en": "BIOBUZZ has no random setup. Every match starts with the same layout, and only the way volunteers place the balls may differ slightly."
+  },
+  "variation_ref": {
+   "doc": "CM",
+   "rule": "10.3.1",
+   "page": 84,
+   "version": "TU14"
+  },
+  "raised_cell": {
+   "red": "audience side",
+   "blue": "far (scoring table) side"
+  },
+  "raised_cell_ref": {
+   "doc": "SETUP",
+   "rule": "11.1",
+   "page": 23,
+   "version": "V1.0"
+  }
+ },
+ "field": {
+  "size_in": [
+   144,
+   144
+  ],
+  "size_ref": {
+   "doc": "CM",
+   "rule": "9.2",
+   "page": 64,
+   "version": "TU14"
+  },
+  "tiles": 36,
+  "alliance_area_in": [
+   97,
+   54
+  ],
+  "loading_zone_in": [
+   23,
+   11
+  ],
+  "garden_in": [
+   23,
+   2
+  ],
+  "zones_ref": {
+   "doc": "CM",
+   "rule": "9.3",
+   "page": "65, 66",
+   "version": "TU14"
+  },
+  "loading_zone_tile": {
+   "red": "A5",
+   "blue": "F2"
+  },
+  "garden_tile": {
+   "red": "A1",
+   "blue": "F6"
+  },
+  "tiles_ref": {
+   "doc": "SETUP",
+   "rule": "8.3, 8.4",
+   "page": "14, 15",
+   "version": "V1.0"
+  },
+  "frame_in": [
+   49.46,
+   38.95
+  ],
+  "pivot_height_in": 43.95,
+  "frame_ref": {
+   "doc": "CM",
+   "rule": "9.6.1",
+   "page": 69,
+   "version": "TU14"
+  },
+  "cell_opening_in": [
+   20,
+   14
+  ],
+  "cell_depth_in": 12,
+  "cells_apart_in": 18.8,
+  "cell_ref": {
+   "doc": "CM",
+   "rule": "9.6.2",
+   "page": 70,
+   "version": "TU14"
+  },
+  "cell_opening_height_in": {
+   "bottom": 53.5,
+   "top": 65.6
+  },
+  "hive_bottom_in": 30.6,
+  "hive_tilt_deg": 30,
+  "hive_spacing_in": 25.5,
+  "hive_ref": {
+   "doc": "CM",
+   "rule": "Fig 9-10",
+   "page": 71,
+   "version": "TU14"
+  },
+  "flower_opening_in": 4,
+  "flower_height_in": 21.5,
+  "flower_retrieval_in": 3.55,
+  "flower_count": 4,
+  "flower_ref": {
+   "doc": "CM",
+   "rule": "9.7, 9.2",
+   "page": "72, 64",
+   "version": "TU14"
+  },
+  "pollen_in": 2.8,
+  "nectar_in": 3.6,
+  "balls_ref": {
+   "doc": "CM",
+   "rule": "9.8",
+   "page": 74,
+   "version": "TU14"
+  }
+ },
+ "cards": {
+  "en": "A RED CARD, or a second YELLOW CARD, disqualifies the team: 0 match points and 0 RP. In playoffs it hits the whole alliance.",
+  "ref": {
+   "doc": "CM",
+   "rule": "Table 10-4, 10.6.1, 10.6.3",
+   "page": "92, 93, 95",
+   "version": "TU14"
+  }
+ },
+ "out_of_field": {
+  "en": "Field staff put POLLEN back at the nearest convenient place. NECTAR goes back to its own drive team, who may enter it again without a new TIP.",
+  "ref": {
+   "doc": "CM",
+   "rule": "10.8.2, G426",
+   "page": "97, 117",
+   "version": "TU14"
+  }
+ },
+ "derived": [
+  {
+   "en": "3 of the 4 POLLEN that start in each FLOWER are already in the scoring volume, so one NECTAR on an untouched FLOWER is worth 5 + 2 x 4 = 13 points.",
+   "from": "Fig 10-5 (p. 89), Table 10-2 (p. 91) and the CAD sizes"
+  },
+  {
+   "en": "The 4 POLLEN that start in each GARDEN are worth 4 points if nobody moves them.",
+   "from": "10.3.1 (p. 83), 10.5.3 (p. 89)"
+  },
+  {
+   "en": "Two robots that LEAVE and PARK in AUTO earn 6 + 10 = 16 points, enough for the Swarm RP at once.",
+   "from": "Tables 10-2 and 10-3 (p. 91)"
+  },
+  {
+   "en": "The first tip needs only 3 POLLEN, because each raised CELL starts with 3 NECTAR.",
+   "from": "10.3.1 (p. 84), Field Acceptance Checklist 2.3-2.4"
+  }
+ ],
+ "hive_physics": {
+  "units": {
+   "pollen": 3,
+   "nectar": 5,
+   "tip_at": 24,
+   "label": "assumed, see Q2"
+  },
+  "en": "An upward CELL tips when its load reaches either 8 POLLEN, or 3 NECTAR + 3 POLLEN. 7 POLLEN, or 3 NECTAR + 2 POLLEN, must not tip it.",
+  "tips": [
+   {
+    "pollen": 8,
+    "nectar": 0
+   },
+   {
+    "pollen": 3,
+    "nectar": 3
+   }
+  ],
+  "holds": [
+   {
+    "pollen": 7,
+    "nectar": 0
+   },
+   {
+    "pollen": 2,
+    "nectar": 3
+   }
+  ],
+  "ref": {
+   "doc": "CHECK",
+   "rule": "2.3-2.6",
+   "page": 2,
+   "version": "26-27.3"
+  },
+  "note": "The manual itself only says 'enough'. Real HIVES vary a little."
+ },
+ "signs": {
+  "min_count": 2,
+  "placement": "Opposite or adjacent surfaces, at least 90 degrees apart; the top also counts",
+  "min_size_in": [
+   6.5,
+   2.5
+  ],
+  "digit_height_in": 2.25,
+  "margin_in": 0.25,
+  "background": "solid red or blue",
+  "digits": "solid white Arabic numerals (0-9), not stacked vertically",
+  "ref": {
+   "doc": "CM",
+   "rule": "R401, R402, R403",
+   "page": "129, 130",
+   "version": "TU14"
+  }
+ },
+ "open_questions": [
+  {
+   "id": "Q1",
+   "q": "Is there a foul for putting POLLEN into a FLOWER before the last 60 seconds?",
+   "why": "Section 10.5.2 says early balls still score but may be penalised. G410 gives a foul only for NECTAR, and the official Q&A has no answer for POLLEN. Answered after approval by the official Referee Training (slide 41): POLLEN may be scored in FLOWERS at any time, but it can be taken out again until NECTAR is scored in that FLOWER. So there is no foul.",
+   "plan": "No robot puts anything in a FLOWER before 1:00, and the app names a foul only for NECTAR.",
+   "ref": {
+    "doc": "CM",
+    "rule": "10.5.2, G410",
+    "page": "88, 110",
+    "version": "TU14"
+   }
+  },
+  {
+   "id": "Q2",
+   "q": "Which mixes of balls tip a HIVE, apart from the two official tests?",
+   "why": "Only 8 POLLEN and 3 NECTAR + 3 POLLEN are published.",
+   "plan": "Give a POLLEN 3 units and a NECTAR 5, and tip at 24. This fits all four published tests, but other values would too, so it is marked as our assumption. It also fits what FIRST's Game Animation shows (5 NECTAR tip a HIVE) and goBILDA's match video (3 NECTAR + 3 POLLEN start the tip).",
+   "ref": {
+    "doc": "CHECK",
+    "rule": "2.3-2.6",
+    "page": 2,
+    "version": "26-27.3"
+   }
+  },
+  {
+   "id": "Q3",
+   "q": "Can the StarterBot handle NECTAR?",
+   "why": "goBILDA only describes POLLEN. In our 3D model a 91 mm NECTAR does not fit the 88.7 mm launcher channel.",
+   "plan": "The StarterBot only takes POLLEN from the floor and from the bottom of FLOWERS, launches it, and parks. A different, clearly labelled generic robot handles NECTAR and scores in FLOWERS."
+  }
+ ]
+}

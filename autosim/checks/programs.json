@@ -1,0 +1,32 @@
+[
+  {
+    "id": "check-speed",
+    "file": "CheckFullSpeed",
+    "start": "open",
+    "field": false
+  },
+  {
+    "id": "check-spin",
+    "file": "CheckForgotReverse",
+    "start": "open",
+    "field": false
+  },
+  {
+    "id": "check-heading",
+    "file": "CheckHeading",
+    "start": "open",
+    "field": false
+  },
+  {
+    "id": "check-name",
+    "file": "CheckWrongName",
+    "start": "open",
+    "field": false
+  },
+  {
+    "id": "check-init",
+    "file": "CheckMovesInInit",
+    "start": "open",
+    "field": false
+  }
+]

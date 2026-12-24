@@ -1,0 +1,594 @@
+{
+ "units": "metres, degrees, seconds",
+ "frame": {
+  "up": "+Y",
+  "front": "-Z",
+  "right": "+X",
+  "origin": "floor, centre of the wheelbase"
+ },
+ "glb": {
+  "file": "starterbot.glb",
+  "decoder": "EXT_meshopt_compression + KHR_mesh_quantization: GLTFLoader.setMeshoptDecoder(MeshoptDecoder)",
+  "rootNode": "starterbot"
+ },
+ "dimensions": {
+  "length": 0.4639,
+  "width": 0.426,
+  "height": 0.3053,
+  "withoutPowerSwitch": {
+   "length": 0.4562,
+   "width": 0.426,
+   "height": 0.3053
+  },
+  "bounds": {
+   "min": [
+    -0.213,
+    0.0,
+    -0.26
+   ],
+   "max": [
+    0.213,
+    0.3053,
+    0.2039
+   ]
+  },
+  "startingCube": 0.4572,
+  "fitsStartingCube": false,
+  "fitsWithoutPowerSwitch": true,
+  "note": "the power switch position is a suggestion of our guide, not of goBILDA"
+ },
+ "drive": {
+  "type": "6-wheel drop-centre tank",
+  "wheelRadius": 0.048,
+  "wheelWidth": 0.024,
+  "trackWidth": {
+   "middle": 0.402,
+   "rear": 0.402,
+   "front": 0.3968
+  },
+  "axleZ": {
+   "front": -0.144,
+   "middle": 0,
+   "rear": 0.144
+  },
+  "axleY": {
+   "front": 0.05,
+   "middle": 0.048,
+   "rear": 0.048
+  },
+  "drivenByMotor": [
+   "wheel_L2",
+   "wheel_L3",
+   "wheel_R2",
+   "wheel_R3"
+  ],
+  "idle": [
+   "wheel_L1",
+   "wheel_R1"
+  ]
+ },
+ "movingNodes": {
+  "wheel_L1": {
+   "pivot": [
+    -0.1985,
+    0.05,
+    -0.144
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "radius": 0.048,
+   "width": 0.024,
+   "type": "omni 96 mm",
+   "positiveRotation": "drives the robot forward (-Z)"
+  },
+  "wheel_L2": {
+   "pivot": [
+    -0.201,
+    0.048,
+    0.0
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "radius": 0.048,
+   "width": 0.024,
+   "type": "hogback traction 96 mm",
+   "positiveRotation": "drives the robot forward (-Z)"
+  },
+  "wheel_L3": {
+   "pivot": [
+    -0.201,
+    0.048,
+    0.144
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "radius": 0.048,
+   "width": 0.024,
+   "type": "hogback traction 96 mm",
+   "positiveRotation": "drives the robot forward (-Z)"
+  },
+  "wheel_R1": {
+   "pivot": [
+    0.1985,
+    0.05,
+    -0.144
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "radius": 0.048,
+   "width": 0.024,
+   "type": "omni 96 mm",
+   "positiveRotation": "drives the robot forward (-Z)"
+  },
+  "wheel_R2": {
+   "pivot": [
+    0.201,
+    0.048,
+    0.0
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "radius": 0.048,
+   "width": 0.024,
+   "type": "hogback traction 96 mm",
+   "positiveRotation": "drives the robot forward (-Z)"
+  },
+  "wheel_R3": {
+   "pivot": [
+    0.201,
+    0.048,
+    0.144
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "radius": 0.048,
+   "width": 0.024,
+   "type": "hogback traction 96 mm",
+   "positiveRotation": "drives the robot forward (-Z)"
+  },
+  "intake_roller": {
+   "pivot": [
+    0.0063,
+    0.0932,
+    -0.187
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "parent": "intake_arm",
+   "radius": 0.024,
+   "positiveRotation": "pulls balls in",
+   "note": "seven 48 mm gecko wheels; pivot is given in robot space, node translation is relative to intake_arm"
+  },
+  "intake_gear": {
+   "pivot": [
+    -0.125,
+    0.1388,
+    -0.1721
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "parent": "intake_arm",
+   "radius": 0.0405,
+   "ratioToRoller": 0.2,
+   "positiveRotation": "turns opposite to intake_roller, 1/5 speed (100T drives 20T)"
+  },
+  "corner_wheel_R": {
+   "pivot": [
+    0.156,
+    0.035,
+    -0.224
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "radius": 0.036,
+   "positiveRotation": "inner side moves rearward, sweeps balls in"
+  },
+  "corner_wheel_L": {
+   "pivot": [
+    -0.156,
+    0.035,
+    -0.224
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "radius": 0.036,
+   "positiveRotation": "inner side moves rearward, sweeps balls in"
+  },
+  "launcher_wheel": {
+   "pivot": [
+    0.0045,
+    0.168,
+    0.0399
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "radius": 0.048,
+   "width": 0.024,
+   "positiveRotation": "bottom of the wheel moves rearward, launches"
+  },
+  "windmill": {
+   "pivot": [
+    0.068,
+    0.1005,
+    -0.04
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "radius": 0.0794,
+   "paddles": 4,
+   "degreesPerBall": 90,
+   "positiveRotation": "feeds towards the launcher (counter-clockwise from above)"
+  },
+  "intake_arm": {
+   "pivot": [
+    0.0,
+    0.096,
+    -0.144
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "positiveRotation": "lifts the intake",
+   "restAngleDeg": 0,
+   "maxFreeAngleDeg": 45,
+   "note": "free, not motorised; rests on the rails by its own weight and lifts as a ball passes. Near 50 deg it touches the lower edge of the sloped top plate"
+  }
+ },
+ "pollen": {
+  "diameter": 0.071,
+  "intakeEntry": {
+   "position": [
+    0.0,
+    0.0355,
+    -0.187
+   ],
+   "openingBetweenCornerWheels": 0.24,
+   "gapUnderRoller": 0.0693,
+   "note": "centre of a floor ball under the gecko roller; the front edge of the corner wheels is at z=-0.260"
+  },
+  "path": [
+   {
+    "p": [
+     0.0,
+     0.0355,
+     -0.245
+    ],
+    "what": "floor, in front of the intake"
+   },
+   {
+    "p": [
+     0.0,
+     0.0355,
+     -0.187
+    ],
+    "what": "nip: gecko roller above, floor below"
+   },
+   {
+    "p": [
+     0.0,
+     0.0355,
+     -0.1718
+    ],
+    "what": "touches lower roller"
+   },
+   {
+    "p": [
+     0.0,
+     0.0514,
+     -0.1705
+    ],
+    "what": "climbs over the lower roller"
+   },
+   {
+    "p": [
+     0.0,
+     0.0652,
+     -0.164
+    ],
+    "what": "climbs over the lower roller"
+   },
+   {
+    "p": [
+     0.0,
+     0.076,
+     -0.1532
+    ],
+    "what": "climbs over the lower roller"
+   },
+   {
+    "p": [
+     0.0,
+     0.0825,
+     -0.1394
+    ],
+    "what": "climbs over the lower roller"
+   },
+   {
+    "p": [
+     0.0,
+     0.084,
+     -0.128
+    ],
+    "what": "climbs over the lower roller"
+   },
+   {
+    "p": [
+     0.0,
+     0.0733,
+     -0.088
+    ],
+    "what": "drops on the tray"
+   },
+   {
+    "p": [
+     0.008,
+     0.0714,
+     -0.022
+    ],
+    "what": "windmill cell, in front of the launcher channel"
+   },
+   {
+    "p": [
+     0.0,
+     0.0725,
+     0.0015
+    ],
+    "what": "lowest point of the curved plate"
+   },
+   {
+    "p": [
+     0.0,
+     0.0866,
+     0.0605
+    ],
+    "what": "touches launcher wheel"
+   },
+   {
+    "p": [
+     0.0,
+     0.0918,
+     0.0703
+    ],
+    "what": "squeezed between wheel and curved plate"
+   },
+   {
+    "p": [
+     0.0,
+     0.0983,
+     0.0799
+    ],
+    "what": "squeezed between wheel and curved plate"
+   },
+   {
+    "p": [
+     0.0,
+     0.1064,
+     0.0897
+    ],
+    "what": "squeezed between wheel and curved plate"
+   },
+   {
+    "p": [
+     0.0,
+     0.1169,
+     0.0999
+    ],
+    "what": "squeezed between wheel and curved plate"
+   },
+   {
+    "p": [
+     0.0,
+     0.1301,
+     0.1105
+    ],
+    "what": "squeezed between wheel and curved plate"
+   },
+   {
+    "p": [
+     0.0,
+     0.148,
+     0.1223
+    ],
+    "what": "leaves the wheel"
+   },
+   {
+    "p": [
+     0.0,
+     0.1799,
+     0.1392
+    ],
+    "what": "guided by the end of the curved plate"
+   },
+   {
+    "p": [
+     0.0,
+     0.2215,
+     0.1574
+    ],
+    "what": "exit"
+   }
+  ],
+  "storage": [
+   {
+    "slot": 1,
+    "p": [
+     0.008,
+     0.0714,
+     -0.022
+    ]
+   },
+   {
+    "slot": 2,
+    "p": [
+     0.059,
+     0.0683,
+     -0.095
+    ]
+   },
+   {
+    "slot": 3,
+    "p": [
+     -0.03,
+     0.0769,
+     -0.091
+    ]
+   },
+   {
+    "slot": 4,
+    "p": [
+     -0.08,
+     0.0845,
+     -0.034
+    ]
+   }
+  ],
+  "storageOrder": "slot 1 launches first; balls 2-4 are swept around by the windmill",
+  "launcher": {
+   "exitPoint": [
+    0.0,
+    0.2215,
+    0.1574
+   ],
+   "direction": [
+    0.0,
+    0.919,
+    0.3943
+   ],
+   "elevationDeg": 66.8,
+   "elevationWhereWheelLetsGoDeg": 58.9,
+   "headingRelativeToFrontDeg": 180,
+   "note": "launches up and BACKWARDS, over the rear of the robot",
+   "compressionMaxM": 0.0046,
+   "motor": "goBILDA 5203 with 1:1 conversion, wheel on the motor shaft"
+  }
+ },
+ "nectar": {
+  "diameter": 0.091,
+  "fits": false,
+  "limits": {
+   "channelWidthBetweenSidePlates": 0.0887,
+   "gapWheelToCurvedPlateMin": 0.0664,
+   "windmillHubUnderside": 0.112
+  }
+ },
+ "electronics": {
+  "controlHub": {
+   "centre": [
+    0.1072,
+    0.228,
+    0.04
+   ],
+   "size": [
+    0.0302,
+    0.103,
+    0.143
+   ],
+   "facing": [
+    1,
+    0,
+    0
+   ],
+   "mount": "outer side of the right tower"
+  },
+  "battery": {
+   "centre": [
+    0.156,
+    0.1038,
+    0.072
+   ],
+   "size": [
+    0.043,
+    0.0475,
+    0.124
+   ],
+   "mount": "on top of the right rail"
+  }
+ },
+ "plaques": [
+  {
+   "name": "front",
+   "size": [
+    0.165,
+    0.064
+   ],
+   "centre": [
+    0.0,
+    0.2706,
+    0.0089
+   ],
+   "normal": [
+    0.0,
+    0.8189,
+    -0.5739
+   ],
+   "up": [
+    0.0,
+    0.5739,
+    0.8189
+   ],
+   "support": "sloped top plate, tied to both towers"
+  },
+  {
+   "name": "rear",
+   "size": [
+    0.165,
+    0.064
+   ],
+   "centre": [
+    0.0,
+    0.27,
+    0.1135
+   ],
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "support": "rear faces of both towers (184 mm wide overall)"
+  }
+ ],
+ "plaqueAngleDeg": 125.0
+}

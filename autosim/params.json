@@ -1,0 +1,69 @@
+{
+  "note": "Every number the robot model uses. value = best estimate, range = how far the repeated runs may move it. source: store = manufacturer's page, sdk = read from FTC SDK 12.0, cad = measured in our 3D model, calculated = worked out from the others, video = measured by us in goBILDA's match video, code = goBILDA example code, assumed = our choice, nobody has measured it for us.",
+  "body": {
+    "mass": { "value": 7.5, "range": [7.0, 8.3], "unit": "kg", "source": "calculated", "why": "store weights of motors, battery, hub, servos and wheels (3.6 kg) plus the volume of every other part in the 3D model times the density of its material; cables not included" },
+    "comBehind": { "value": 0.001, "range": [-0.008, 0.010], "unit": "m", "source": "calculated", "why": "centre of mass behind the middle axle, from the same sum" },
+    "comRight": { "value": 0.009, "range": [0.004, 0.014], "unit": "m", "source": "calculated", "why": "centre of mass to the right of the middle line, from the same sum" },
+    "yawInertia": { "value": 0.244, "range": [0.22, 0.28], "unit": "kg m2", "source": "calculated", "why": "moment of inertia about the vertical axis, from the same sum" }
+  },
+  "wheels": {
+    "radius": { "value": 0.048, "unit": "m", "source": "store", "why": "96 mm wheel" },
+    "track": { "value": 0.402, "unit": "m", "source": "code", "why": "same in our 3D model" },
+    "axleSpacing": { "value": 0.144, "unit": "m", "source": "cad", "why": "middle axle to front and rear axle" },
+    "frontRaise": { "value": 0.002, "unit": "m", "source": "cad", "why": "front axle sits 2 mm higher" },
+    "grip": { "value": 1.0, "range": [0.75, 1.2], "unit": "", "source": "assumed", "why": "50A silicone rubber on EVA foam; no published measurement found" },
+    "omniSideGrip": { "value": 0.08, "range": [0.04, 0.15], "unit": "", "source": "assumed", "why": "front omni wheels roll sideways almost freely" },
+    "tileStiffness": { "value": 25000, "range": [12000, 40000], "unit": "N/m", "source": "assumed", "why": "how far a wheel sinks into the foam; decides how the weight spreads over the axles" },
+    "rollingLoss": { "value": 0.03, "range": [0.02, 0.05], "unit": "", "source": "assumed", "why": "rolling resistance on soft foam, share of the weight" }
+  },
+  "driveMotor": {
+    "freeSpeed": { "value": 312, "unit": "rpm", "source": "store", "why": "goBILDA 5203, 19.2:1, at 12 V" },
+    "stallTorque": { "value": 24.3, "unit": "kg cm", "source": "store", "why": "same page" },
+    "stallCurrent": { "value": 9.2, "unit": "A", "source": "store", "why": "same page" },
+    "freeCurrent": { "value": 0.25, "unit": "A", "source": "store", "why": "same page" },
+    "ticks": { "value": 537.7, "unit": "ticks/turn", "source": "store", "why": "same page" },
+    "gearLoss": { "value": 0.1, "range": [0.05, 0.2], "unit": "", "source": "assumed", "why": "torque lost in gears and chain" },
+    "turningMass": { "value": 0.0042, "range": [0.003, 0.006], "unit": "kg m2", "source": "calculated", "why": "motor rotor (about 1e-5 kg m2, assumed) times 19.2 squared, plus two wheels" },
+    "difference": { "value": 0, "range": [-0.04, 0.04], "unit": "", "source": "assumed", "why": "no two motors are equally strong; one number per side" }
+  },
+  "battery": {
+    "voltage": { "value": 12.8, "range": [12.0, 13.6], "unit": "V", "source": "assumed", "why": "12 V NiMH pack without load, half used to fresh" },
+    "resistance": { "value": 0.15, "range": [0.1, 0.25], "unit": "ohm", "source": "assumed", "why": "ten cells, fuse, switch and wires" }
+  },
+  "hub": {
+    "maxTicks": { "value": 2368, "unit": "ticks/s", "source": "sdk", "why": "speed at power 1 with encoder: 2786 ticks/turn x 60 rpm x 0.85, motor type GoBILDA 5202/3/4" },
+    "loop": { "value": 0.05, "unit": "s", "source": "assumed", "why": "period of the speed control inside the hub" },
+    "velocityP": { "value": 10, "unit": "", "source": "assumed", "why": "hub default, used when the program sets no PIDF" },
+    "velocityI": { "value": 3, "unit": "", "source": "assumed", "why": "same" },
+    "positionP": { "value": 10, "unit": "", "source": "assumed", "why": "same" },
+    "busyTolerance": { "value": 5, "unit": "ticks", "source": "assumed", "why": "isBusy() ends this close to the target" },
+    "callTime": { "value": 0.0025, "range": [0.002, 0.004], "unit": "s", "source": "assumed", "why": "one command or reading between program and hub" },
+    "imuTime": { "value": 0.007, "unit": "s", "source": "assumed", "why": "one IMU reading" },
+    "imuDrift": { "value": 0, "range": [-0.02, 0.02], "unit": "deg/s", "source": "assumed", "why": "slow heading drift" },
+    "imuScale": { "value": 0, "range": [-0.005, 0.005], "unit": "", "source": "assumed", "why": "heading error as a share of the turn" },
+    "servoVoltage": { "value": 5, "unit": "V", "source": "assumed", "why": "servo ports of the hub" }
+  },
+  "launcher": {
+    "freeSpeed": { "value": 6000, "unit": "rpm", "source": "store", "why": "goBILDA 5203, 1:1, at 12 V" },
+    "stallTorque": { "value": 1.47, "unit": "kg cm", "source": "store", "why": "same page" },
+    "ticks": { "value": 28, "unit": "ticks/turn", "source": "store", "why": "same page" },
+    "inertia": { "value": 0.00014, "range": [0.00012, 0.00017], "unit": "kg m2", "source": "calculated", "why": "82 g wheel with most of its weight near the rim, plus hub and rotor" },
+    "speedShare": { "value": 0.396, "range": [0.386, 0.406], "unit": "", "source": "calculated", "why": "ball speed as a share of the rim speed, set so that shots from goBILDA's own start place land where their video shows" },
+    "ballMass": { "value": 0.035, "range": [0.025, 0.045], "unit": "kg", "source": "assumed", "why": "weight of a POLLEN; the shop page and manual give none that we could read" },
+    "shotLoss": { "value": 0.5, "unit": "", "source": "assumed", "why": "share of the wheel's energy that reaches the ball" },
+    "elevation": { "value": 66.8, "range": [66.0, 67.6], "unit": "deg", "source": "cad", "why": "end of the curved plate" },
+    "sideError": { "value": 0, "range": [-2.0, 2.0], "unit": "deg", "source": "assumed", "why": "each shot goes a little to one side; the video shows a few centimetres" },
+    "speedError": { "value": 0, "range": [-0.015, 0.015], "unit": "", "source": "assumed", "why": "each ball is squeezed a little differently" }
+  },
+  "windmill": {
+    "speed": { "value": 41.7, "range": [38, 45], "unit": "rpm", "source": "store", "why": "torque servo 2000-0025-0002: 40 rpm at 4.8 V, 50 rpm at 6 V, so about 41.7 at 5 V" },
+    "firstTurn": { "value": 45, "range": [20, 80], "unit": "deg", "source": "assumed", "why": "turn before the first ball meets the launcher wheel; then a quarter turn per ball" },
+    "response": { "value": 0.08, "unit": "s", "source": "assumed", "why": "time the servo needs to reach speed" }
+  },
+  "intakeSpeed": { "value": 585, "unit": "rpm", "source": "calculated", "why": "117 rpm motor through 100:20 gears; only for the picture" },
+  "placement": {
+    "along": { "value": 0, "range": [-0.02, 0.02], "unit": "m", "source": "assumed", "why": "robot placed left or right of its mark" },
+    "off": { "value": 0, "range": [0, 0.01], "unit": "m", "source": "assumed", "why": "gap to the wall" },
+    "heading": { "value": 0, "range": [-1.5, 1.5], "unit": "deg", "source": "assumed", "why": "robot placed slightly turned" }
+  }
+}

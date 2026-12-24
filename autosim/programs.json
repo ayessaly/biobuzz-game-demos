@@ -1,0 +1,49 @@
+[
+  {
+    "id": "gobilda",
+    "file": "StarterBotAuto",
+    "start": "hive",
+    "goals": [
+      "tip",
+      "leave"
+    ]
+  },
+  {
+    "id": "park",
+    "file": "StarterBotAutoPark",
+    "start": "hive",
+    "goals": [
+      "tip",
+      "leave",
+      "park"
+    ]
+  },
+  {
+    "id": "partner",
+    "file": "StarterBotAutoPartner",
+    "start": "far",
+    "goals": [
+      "leave",
+      "park"
+    ]
+  },
+  {
+    "id": "side",
+    "file": "StarterBotAutoSide",
+    "start": "side",
+    "goals": [
+      "tip",
+      "leave",
+      "park"
+    ]
+  },
+  {
+    "id": "square",
+    "file": "StarterBotSquare",
+    "start": "open",
+    "goals": [
+      "back"
+    ],
+    "field": false
+  }
+]

@@ -1,0 +1,122 @@
+{
+  "note": "How the StarterBot behaves in the demos. source: video = measured by us in goBILDA's match video (youtu.be/xQvEtIjN2Rw), code = goBILDA example code, cad = our 3D model, calculated = worked out from the others, assumed = our choice.",
+  "drive": {
+    "maxSpeed": {
+      "value": 1.5,
+      "unit": "m/s",
+      "source": "video",
+      "why": "about 1.4 to 1.6 m/s in the fast part of a drive across the field; the motors allow 1.57 m/s at most (312 rpm, 96 mm wheel)"
+    },
+    "demoSpeed": {
+      "value": 1.1,
+      "unit": "m/s",
+      "source": "assumed",
+      "why": "a careful autonomous drive, below the measured top speed"
+    },
+    "maxAcceleration": {
+      "value": 2.0,
+      "unit": "m/s2",
+      "source": "assumed",
+      "why": "the video shows about 1 s from rest to near full speed; grip on the foam tiles is not published"
+    },
+    "maxTurnRate": {
+      "value": 180,
+      "unit": "deg/s",
+      "source": "assumed",
+      "why": "well below the 440 deg/s the motors allow"
+    }
+  },
+  "launcher": {
+    "spinUp": {
+      "value": 1.5,
+      "unit": "s",
+      "source": "assumed",
+      "why": "time until the wheel is above 1200 ticks/s, not visible in the video"
+    },
+    "wheelSpeed": {
+      "value": 1250,
+      "unit": "ticks/s",
+      "source": "code",
+      "why": "target of the example code, 28 ticks per turn"
+    },
+    "elevation": {
+      "value": 66.8,
+      "unit": "deg",
+      "source": "cad",
+      "why": "direction of the end of the curved plate"
+    },
+    "gaps": {
+      "value": [
+        0.45,
+        0.5,
+        1.6
+      ],
+      "unit": "s",
+      "source": "video",
+      "why": "times between the four preload shots in AUTO"
+    },
+    "spread": {
+      "value": [
+        -0.07,
+        0.03,
+        0.0,
+        -0.08
+      ],
+      "unit": "m",
+      "source": "assumed",
+      "why": "how far each shot lands to the side; the video shows a few centimetres"
+    }
+  },
+  "hive": {
+    "settle": {
+      "value": 0.5,
+      "unit": "s",
+      "source": "video",
+      "why": "from the deciding ball entering the CELL until the HIVE visibly starts to move"
+    },
+    "tipTime": {
+      "value": 1.8,
+      "unit": "s",
+      "source": "video",
+      "why": "slow creep first, then a fast swing at the end"
+    },
+    "growth": {
+      "value": 2.6,
+      "unit": "1/s",
+      "source": "video",
+      "why": "shape of that motion: the speed grows the further it leans"
+    }
+  },
+  "balls": {
+    "bounceCell": {
+      "value": 0.35,
+      "unit": "",
+      "source": "assumed",
+      "why": "plastic ball on plastic sheet"
+    },
+    "bounceTile": {
+      "value": 0.32,
+      "unit": "",
+      "source": "assumed",
+      "why": "plastic ball on EVA foam"
+    },
+    "bounceBall": {
+      "value": 0.4,
+      "unit": "",
+      "source": "assumed",
+      "why": "ball on ball"
+    },
+    "rolling": {
+      "value": 0.45,
+      "unit": "m/s2",
+      "source": "assumed",
+      "why": "how fast a rolling ball slows down on the foam tiles"
+    },
+    "uneven": {
+      "value": 0.3,
+      "unit": "",
+      "source": "assumed",
+      "why": "share of a bounce that goes sideways, because the balls have holes; the same every time"
+    }
+  }
+}

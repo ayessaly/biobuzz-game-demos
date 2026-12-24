@@ -1,0 +1,7 @@
+{
+  "note": "How well the robots in the full matches play. All of it is our choice, to look like a first event and like a strong event; it is not measured from real teams. speed m/s, acceleration m/s2, turnRate deg/s, shotGap s between two launches, speedError share of the launch speed (one spread), sideError degrees (one spread), pause s that the drivers need between two jobs.",
+  "levels": {
+    "new": { "speed": 0.9, "acceleration": 1.2, "turnRate": 120, "shotGap": 0.9, "speedError": 0.055, "sideError": 6, "pause": 1.6 },
+    "strong": { "speed": 1.4, "acceleration": 2.0, "turnRate": 200, "shotGap": 0.45, "speedError": 0.018, "sideError": 1.8, "pause": 0.3 }
+  }
+}

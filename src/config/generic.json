@@ -1,0 +1,7 @@
+{
+  "note": "An invented robot for the demos, not a real product and not a building plan. It shows jobs the StarterBot cannot do. All numbers are our choice, kept inside the size rules (18 in cube at the start, 18 x 24 x 29 in during the match) and near the speeds we measured for the StarterBot.",
+  "size": { "length": 0.4, "width": 0.4, "height": 0.44 },
+  "maxExtended": { "length": 0.6096, "height": 0.7366, "source": "R105, G416" },
+  "drive": { "maxSpeed": 1.3, "maxAcceleration": 1.8, "maxTurnRate": 170, "wheelRadius": 0.048, "source": "assumed" },
+  "tray": { "length": 0.3, "mouthZ": -0.19, "floor": 0.008, "reach": 0.11, "carry": { "lift": 0.055, "tilt": -7 }, "drop": { "lift": 0.58, "tilt": 8 }, "liftTime": 1.3, "source": "assumed" }
+}
