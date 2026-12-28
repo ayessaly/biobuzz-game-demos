@@ -11,7 +11,7 @@ import { Arena } from './arena';
 import { DT } from './robot';
 import { IDLE, Pad, sdk, type Host, type PadInput } from './sdk';
 
-export interface SessionInput { field: FieldData; robot: RobotData; team: number; start: Pose; program: Compiled; op: OpModeInfo; run?: number }
+export interface SessionInput { field: FieldData; robot: RobotData; team: number; start: Pose; program: Compiled; op: OpModeInfo; run?: number; bare?: boolean }
 export interface Failure { text: string; line: number }
 /** Seconds between INIT and START when nobody presses the button. */
 const INIT = 2;

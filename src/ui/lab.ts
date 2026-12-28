@@ -1,6 +1,5 @@
 /** The panel of "Your code": editor, problems, the Driver Station's buttons, gamepad, results. */
 import gobildaAuto from '../../autosim/opmodes/StarterBotAuto.java?raw';
-import park from '../../autosim/opmodes/StarterBotAutoPark.java?raw';
 import gobildaTeleop from '../examples/BioBuzzStarterBotTeleop.java?raw';
 import myAuto from '../examples/MyAuto.java?raw';
 import myTeleop from '../examples/MyTeleOp.java?raw';
@@ -14,7 +13,19 @@ import { button, el, ltr } from './dom';
 import { setRaw, text, type Key } from './i18n';
 import type { Ui } from './index';
 
-const EXAMPLES: [string, Key, string][] = [['MyAuto', 'labExAuto', myAuto], ['MyTeleOp', 'labExTeleop', myTeleop], ['StarterBotAutoPark', 'labExPark', park], ['StarterBotAuto', 'labExGobildaAuto', gobildaAuto], ['BioBuzzStarterBotTeleop', 'labExGobildaTeleop', gobildaTeleop]];
+/** Lesson programs: src/examples/lessons, copies of the files teams get in class. */
+const LESSONS = import.meta.glob<string>('../examples/lessons/*.java', { query: '?raw', import: 'default', eager: true });
+const lesson = (file: string) => LESSONS[`../examples/lessons/${file}.java`]!;
+/** The last entry is where the robot starts, for programs that need free floor. */
+const EXAMPLES: [Key, [string, Key, string, StartPlace?][]][] = [
+  ['lesson6', [['L6Drive', 'ex6Drive', lesson('StarterBotDrive'), 'open'], ['L6Square', 'ex6Square', lesson('StarterBotSquare'), 'open']]],
+  ['lesson7', [['L7Test', 'ex7Test', lesson('StarterBotTest')], ['L7Servo', 'ex7Servo', lesson('StarterBotServoAngle')]]],
+  ['lesson8', [['L8TeleOp', 'ex8TeleOp', lesson('StarterBotTeleOp')], ['L8Plus', 'ex8Plus', lesson('StarterBotTeleOpPlus')]]],
+  ['lesson9', [['L9Measure', 'ex9Measure', lesson('StarterBotMeasure'), 'open'], ['L9Route', 'ex9Route', lesson('StarterBotRoute')]]],
+  ['labExSmall', [['MyAuto', 'labExAuto', myAuto], ['MyTeleOp', 'labExTeleop', myTeleop]]],
+  ['labExGobilda', [['StarterBotAuto', 'labExGobildaAuto', gobildaAuto], ['BioBuzzStarterBotTeleop', 'labExGobildaTeleop', gobildaTeleop]]],
+];
+const kindOf = (source: string) => (/^\s*@Autonomous/m.test(source) ? 'AUTO' : 'TeleOp');
 const PLACE_NAME: Record<StartPlace, Key> = { hive: 'labStartHive', far: 'labStartFar', side: 'labStartSide', open: 'labStartOpen' };
 const REPEATS = 20;
 
@@ -27,6 +38,7 @@ export class LabPanel {
   private readonly code = el('textarea');
   private readonly gutter = el('pre', 'gutter');
   private readonly problems = el('div', 'problems');
+  private readonly kind = el('p', 'kind');
   private readonly results = el('div', 'results');
   private readonly op = el('select');
   private readonly place = el('select');
@@ -46,12 +58,21 @@ export class LabPanel {
     const t = <E extends HTMLElement>(e: E, key: Key) => ui.words(e, key);
     // ---- code ----
     const examples = ui.label(el('select'), 'labExample');
-    examples.append(t(el('option'), 'labExample'), ...EXAMPLES.map(([id, key]) => { const o = t(el('option'), key); o.value = id; return o; }));
+    examples.append(t(el('option'), 'labExample'));
     examples.options[0]!.value = '';
+    // Every entry says whether it is AUTO or TeleOp.
+    const entries = EXAMPLES.map(([title, list]) => {
+      const group = el('optgroup'), options = list.map(([id, key, source]) => { const o = el('option'); o.value = id; return [o, key, kindOf(source)] as const; });
+      group.append(...options.map(([o]) => o));
+      examples.append(group);
+      return { group, title, options };
+    });
+    const nameAll = () => { for (const { group, title, options } of entries) { group.label = text(ui.lang, title); for (const [o, key, kind] of options) o.textContent = `${text(ui.lang, key)} (${kind})`; } };
+    nameAll();
     examples.addEventListener('change', () => {
-      const found = EXAMPLES.find(([id]) => id === examples.value);
+      const found = EXAMPLES.flatMap(([, list]) => list).find(([id]) => id === examples.value);
       examples.value = '';
-      if (found) this.replace(found[2]);
+      if (found) this.replace(found[2], found[3] ?? 'hive');
     });
     const file = el('input');
     file.type = 'file'; file.accept = '.java,.txt,text/plain'; file.hidden = true;
@@ -105,7 +126,7 @@ export class LabPanel {
 
     this.root.append(
       el('div', 'top', t(el('h2'), 'lab'), close), t(el('p', 'small'), 'labIntro'),
-      el('div', 'row', examples, open, file), el('div', 'editor', this.gutter, this.code), this.problems, this.results,
+      el('div', 'row', examples, open, file), el('div', 'editor', this.gutter, this.code), this.kind, this.problems, this.results,
       el('section', 'pad', t(el('h3'), 'padTitle'), this.padNote, this.teach, setUp, more('padKeys', t(el('p'), 'padKeys1'), t(el('p'), 'padKeys2'))),
       more('labNames', t(el('p'), 'labNames1'), list), more('labLimits', t(el('p'), 'labLimits1'), t(el('p'), 'labLimits2'), t(el('p'), 'labLimits3')),
     );
@@ -117,7 +138,7 @@ export class LabPanel {
     app.append(this.root);
 
     lab.onPhase = () => { this.buttons(); this.showResult(); if (lab.phase !== this.phase) { this.phase = lab.phase; onPhase(lab.phase); } };
-    ui.onLang(() => { this.showProblems(); this.showResult(); this.buttons(); this.padShown = ''; });
+    ui.onLang(() => { nameAll(); this.showProblems(); this.showResult(); this.buttons(); this.padShown = ''; });
     window.addEventListener('keydown', (e) => this.key(e, true));
     window.addEventListener('keyup', (e) => this.key(e, false));
     window.addEventListener('blur', () => this.keysHeld.clear());
@@ -127,7 +148,11 @@ export class LabPanel {
   private phase: LabPhase = 'idle';
 
   private open(on: boolean) { this.ui.stage.parentElement!.classList.toggle('coding', on); if (on) this.code.focus({ preventScroll: true }); }
-  private replace(source: string) {
+  private replace(source: string, place = this.place.value as StartPlace) {
+    if (this.lab.phase === 'init' || this.lab.phase === 'live') this.lab.stop();
+    this.place.value = place;
+    keep('labStart', place);
+    this.lab.reset(place);
     // Through the editor's own undo list, so that a pasted program is not lost by a wrong press.
     this.code.focus(); this.code.select();
     if (!document.execCommand('insertText', false, source)) this.code.value = source;
@@ -188,6 +213,12 @@ export class LabPanel {
   }
   private buttons() {
     const { phase } = this.lab, busy = phase === 'init' || phase === 'live' || phase === 'working', teleop = this.chosen?.kind === 'teleop';
+    this.kind.hidden = !this.chosen;
+    if (this.chosen) {
+      const why = el('span');
+      setRaw(why, this.ui.lang, text(this.ui.lang, teleop ? 'labKindTeleop' : 'labKindAuto'));
+      this.kind.replaceChildren(el('b', teleop ? 'teleop' : 'auto', teleop ? 'TeleOp' : 'AUTO'), ' ', ltr(this.chosen.name), ' ', why);
+    }
     this.ui.words(this.runBtn, teleop ? 'labInit' : 'labRun');
     this.runBtn.hidden = busy;
     this.startBtn.hidden = phase !== 'init';
@@ -205,18 +236,19 @@ export class LabPanel {
       if (r.error) out.push(this.problem(r.error.line, r.error.text, 'labStopped'));
       if (r.movedInInit > 0.01) list.append(say('labMoved', { cm: (r.movedInInit * 100).toFixed(0) }, 'bad'));
       if (r.kind === 'auto') {
-        list.append(say(r.leave ? 'labLeave' : 'labNoLeave', {}, r.leave ? 'good' : 'bad'), say(r.park ? 'labPark' : 'labNoPark', {}, r.park ? 'good' : ''));
+        if (!r.bare) list.append(say(r.leave ? 'labLeave' : 'labNoLeave', {}, r.leave ? 'good' : 'bad'), say(r.park ? 'labPark' : 'labNoPark', {}, r.park ? 'good' : ''));
         if (!r.error) list.append(r.ended === null ? say('labCut') : say('labEnded', { s: sec(r.ended) }));
       }
-      list.append(say(r.tips ? 'labTip' : 'labNoTip', { n: r.tips }, r.tips ? 'good' : ''), say('labShots', { n: r.shots, held: r.held }));
+      if (!r.bare) list.append(say(r.tips ? 'labTip' : 'labNoTip', { n: r.tips }, r.tips ? 'good' : ''));
+      list.append(say('labShots', { n: r.shots, held: r.held }));
       const name = (what: string) => text(lang, what === 'wall' ? 'labWall' : what.startsWith('flower') ? 'flower' : 'labStand');
       const hit = r.touches.slice(0, 5).map((q) => `${name(q.what)} ${sec(q.t)} s`).join(lang === 'ar' ? '، ' : ', ');
       if (hit) list.append(say(r.touches.length > 5 ? 'labTouchedMore' : 'labTouched', { list: hit }));
       const head = el('h3');
-      setRaw(head, lang, text(lang, 'labResult').replace('{n}', String(r.points)));
+      setRaw(head, lang, text(lang, r.bare ? 'labResultBare' : 'labResult').replace('{n}', String(r.points)));
       out.unshift(head); out.push(list);
       const q = this.lab.tally;
-      if (r.kind === 'auto' && !r.error && (!q || q.done === q.runs)) {
+      if (r.kind === 'auto' && !r.bare && !r.error && (!q || q.done === q.runs)) {
         const b = button();
         setRaw(b, lang, text(lang, 'labRepeat').replace('{n}', String(REPEATS)));
         b.addEventListener('click', () => this.lab.again(REPEATS));

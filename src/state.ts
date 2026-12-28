@@ -43,6 +43,8 @@ export interface SimState {
   hives: { red: number; blue: number };
   /** Ball centres, metres; order: pollen, nectar_red, nectar_blue as listed in field.json. */
   balls: Vec3[];
+  /** Practice floor: no HIVES, no FLOWERS. */
+  bare?: boolean;
 }
 
 export interface Caption { from: number; key: CaptionKey }

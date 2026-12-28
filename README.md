@@ -19,7 +19,7 @@ Unofficial 3D study tool for the FTC 2026-27 game. The demos play the same way e
 - `src/java`: Java for the browser. Reads one or more pasted files, checks them like javac (Java 8) and turns them into JavaScript. Names and types come from `sdk.txt`, `sdkNames.txt` (written by `scripts/sdkstub.mjs` from the jars of FTC SDK 12.0) and `jdk.txt` (by hand). No lambdas, no threads, no extra libraries.
 - `src/sim`: the robot of `autosim` again in TypeScript, the SDK classes it answers to, picking up and launching balls, and one run of a program (`session.ts`).
 - `src/scenarios/lab.ts`, `src/ui/lab.ts`, `src/player/gamepad.ts`: "Your code", its panel, and reading or learning a gamepad.
-- `src/examples`: programs offered in the page. The goBILDA files carry goBILDA's MIT licence and must keep it.
+- `src/examples`: programs offered in the page; `lessons/` holds copies of the class files of Lessons 6 to 9. The goBILDA files carry goBILDA's MIT licence and must keep it.
 - `autosim`: stand-in for the FTC SDK, robot simulation, programs. Results in `autosim/REPORT.md`.
 - Add `?debug` to stop the loop and drive `window.viewer` by hand (used for screenshots).
 

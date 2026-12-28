@@ -21,7 +21,7 @@ const PER_TICK = Math.round(TICK / DT), DEG = Math.PI / 180;
 /** Windmill turn during which a ball moves from the hopper to the end of the launcher. */
 const FEED_TURN = 40 * DEG;
 
-export interface ArenaInput { field: FieldData; robot: RobotData; team: number; start: Pose; /** Match time at START. */ begin: number; run?: number }
+export interface ArenaInput { field: FieldData; robot: RobotData; team: number; start: Pose; /** Match time at START. */ begin: number; run?: number; /** Practice floor: only walls. */ bare?: boolean }
 export interface ShotRecord { t: number; speed: number; side: number; elevation: number; wheel: number }
 
 export class Arena {
@@ -43,6 +43,8 @@ export class Arena {
   private readonly seen = { red: 0, blue: 0 };
   private readonly frames: { balls: Float32Array; robot: StarterBotState; facts?: FieldFacts }[] = [];
   private readonly flowerBalls: Set<number>;
+  /** The robot's own four: the only balls on the practice floor. */
+  private readonly own: Set<number>;
 
   constructor(private readonly input: ArenaInput) {
     const { field, robot, team, start } = input;
@@ -51,10 +53,11 @@ export class Arena {
     this.outline = robotOutline(robot);
     this.inside = hopper(robot);
     this.kinds = ballKinds(field);
-    this.robot = new Robot(new Params(input.run ?? 0), start, field.walls, fieldObstacles(field, this.outline.height), this.outline);
+    this.robot = new Robot(new Params(input.run ?? 0), start, field.walls, input.bare ? [] : fieldObstacles(field, this.outline.height), this.outline);
     const { balls, preload } = setupBalls(field, [this.side], [[]]);
     this.world = new World(field, this.kinds, balls, fieldObstacles(field, 0.09));
     for (const [ball, { slot }] of [...preload].sort((a, b) => a[1].slot - b[1].slot)) { void slot; this.world.hold(ball); this.held.push({ ball, since: -9, from: null }); }
+    this.own = new Set(preload.keys());
     this.flowerBalls = new Set(Object.values(field.flowers).flatMap((f) => balls.flatMap((b, i) => (Math.hypot(b[0] - f.center[0], b[2] - f.center[2]) < 0.06 ? [i] : []))));
     this.robot.onFeed = (make) => {
       const next = this.held[0];
@@ -91,7 +94,7 @@ export class Arena {
   private score() {
     const t = this.end, passed = (at: number) => t >= at && t - TICK < at;
     if (passed(AUTO)) this.events.push({ kind: 'autoEnd', t: AUTO, facts: this.facts() });
-    for (const side of ['red', 'blue'] as const) for (const q of this.world.hives[side].tips.slice(this.seen[side])) if (this.world.t >= q.done) { this.seen[side]++; this.events.push({ kind: 'tip', t: this.begin + q.done, hive: side, team: this.input.team }); }
+    if (!this.input.bare) for (const side of ['red', 'blue'] as const) for (const q of this.world.hives[side].tips.slice(this.seen[side])) if (this.world.t >= q.done) { this.seen[side]++; this.events.push({ kind: 'tip', t: this.begin + q.done, hive: side, team: this.input.team }); }
     // Points of the end count when everything is at rest: a few seconds after 0:00.
     if (passed(MATCH_END + 4)) this.events.push({ kind: 'matchEnd', t: MATCH_END + 4, facts: this.facts() });
   }
@@ -114,7 +117,7 @@ export class Arena {
     const c = Math.cos(robot.yaw), s = Math.sin(robot.yaw);
     for (const b of world.bodies) {
       if (this.held.length >= possessionLimit) return;
-      if (this.kinds[b.i] !== 'pollen' || !b.loose || b.cell || this.flowerBalls.has(b.i) || b.y > b.r + 0.03 || Math.hypot(b.vx, b.vz) > 1.5) continue;
+      if (this.kinds[b.i] !== 'pollen' || !b.loose || b.cell || this.flowerBalls.has(b.i) || (this.input.bare && !this.own.has(b.i)) || b.y > b.r + 0.03 || Math.hypot(b.vx, b.vz) > 1.5) continue;
       const dx = b.x - robot.x, dz = b.z - robot.z, x = dx * c - dz * s, z = dx * s + dz * c;
       if (Math.abs(x) > 0.13 || z > front + 0.02 || z < front - b.r - 0.035) continue;
       const from = world.at(b.i);
@@ -143,6 +146,11 @@ export class Arena {
   private frame(t: number) { return Math.min(this.frames.length - 1, Math.max(0, (t - this.begin) / TICK)); }
   factsAt(t: number): FieldFacts { const i = Math.floor(this.frame(t) + 1e-6); return i < 0 ? this.facts() : this.frames[i - (i % 15)]!.facts!; }
   stateAt(t: number): SimState {
+    const s = this.sceneAt(t);
+    // Balls that are not there wait under the tiles.
+    return this.input.bare ? { ...s, bare: true, balls: s.balls.map((b, i) => (this.own.has(i) ? b : [0, -0.2, 0])) } : s;
+  }
+  private sceneAt(t: number): SimState {
     if (this.frames.length < 2) return { robots: [this.robot.state()], hives: { red: this.world.hives.red.angle(0), blue: this.world.hives.blue.angle(0) }, balls: this.kinds.map((_, i) => this.world.at(i)) };
     const u = this.frame(t), i = Math.min(this.frames.length - 2, Math.floor(u)), k = u - i, a = this.frames[i]!, b = this.frames[i + 1]!, w = Math.max(0, Math.min(t - this.begin, this.world.t));
     const mix = (p: number, q: number) => p + (q - p) * k, A = a.robot, B = b.robot;

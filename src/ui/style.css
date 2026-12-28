@@ -335,6 +335,11 @@ select.clip option { color: var(--ink); background: var(--paper); }
 .gutter { overflow: hidden; min-width: 3.2em; text-align: right; color: #66727d; background: #eef1f4; user-select: none; }
 .gutter b { display: inline-block; width: 100%; color: #fff; background: var(--red); }
 .gutter b.warn { background: #8a5a00; }
+.kind b { display: inline-block; padding: 1px 10px; border-radius: 6px; color: #fff; }
+.kind b.auto { background: #6a2ca0; }
+.kind b.teleop { background: #0b7a3b; }
+.kind bdi { font-weight: 700; }
+.kind span { color: var(--soft); font-size: 0.9rem; }
 .problems, .results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .good { color: #0a6431; }
 .bad { color: #a30d22; }

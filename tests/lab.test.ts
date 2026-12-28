@@ -1,5 +1,5 @@
 /** "Your code": buttons, driving, results and the messages people see when a program goes wrong. */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { guess, readPad, standard, Teacher, type RawPad } from '../src/player/gamepad';
 import { Lab, STARTS, startPose } from '../src/scenarios/lab';
@@ -40,7 +40,28 @@ describe('AUTO', () => {
     expect(lab.tally).toMatchObject({ done: 3, error: 0 });
   });
   it('starts every robot at a free place', () => {
-    for (const place of STARTS) for (const o of fieldObstacles(field, outline.height)) expect(gap(robotBox(outline, startPose(place, field, robot)), o.box), `${place} ${o.name}`).toBeGreaterThan(0.005);
+    for (const place of STARTS) if (place !== 'open') for (const o of fieldObstacles(field, outline.height)) expect(gap(robotBox(outline, startPose(place, field, robot)), o.box), `${place} ${o.name}`).toBeGreaterThan(0.005);
+  });
+});
+
+describe('lesson programs', () => {
+  const files = readdirSync(new URL('../src/examples/lessons', import.meta.url));
+  it.each(files)('%s starts and runs without an error', (file) => {
+    const lab = start(compile(example(`lessons/${file.replace('.java', '')}`)));
+    if (lab.phase === 'working') while (lab.phase === 'working') lab.tick(0, [], 50);
+    else { drive(lab, 0.5); lab.start(); drive(lab, 2, { left_stick_y: -1 }); lab.stop(); drive(lab, 6); }
+    expect(lab.phase).toBe('replay');
+    expect(lab.result!.error).toBeNull();
+  });
+});
+
+describe('practice floor', () => {
+  it('has room for the square of Lesson 6: nothing is touched and nothing scores', () => {
+    const lab = start(compile(example('lessons/StarterBotSquare')), 'open');
+    while (lab.phase === 'working') lab.tick(0, [], 50);
+    expect(lab.result).toMatchObject({ bare: true, touches: [], error: null });
+    expect(lab.lines).toEqual([]);
+    expect(lab.scenario.stateAt(1).bare).toBe(true);
   });
 });
 
@@ -124,5 +145,19 @@ describe('gamepad', () => {
     expect(read(raw(axes(2, 0))).left_trigger).toBeCloseTo(0.5);
     expect(read(raw(axes(7, 1))).buttons).toEqual(new Set(['dpad_down']));
     expect(read(raw(rest, [2])).buttons).toEqual(new Set(['y']));
+  });
+});
+
+describe('Lesson 8, one-press controls', () => {
+  it('triangle launches all four by itself, a second press cancels, left bumper is slow mode', () => {
+    const plus = () => { const lab = start(compile(example('lessons/StarterBotTeleOpPlus'))); drive(lab, 0.5); lab.start(); drive(lab, 0.2); return lab; };
+    const tap = (lab: Lab, b: 'y' | 'left_bumper') => { drive(lab, 0.1, { buttons: new Set([b]) }); drive(lab, 0.2); };
+    const all = plus(); tap(all, 'y'); drive(all, 10);
+    const none = plus(); tap(none, 'y'); tap(none, 'y'); drive(none, 5);
+    for (const lab of [all, none]) { lab.stop(); drive(lab, 6); expect(lab.result!.error).toBeNull(); }
+    expect(all.result!.shots).toBe(4);
+    expect(none.result!.shots).toBe(0);
+    const roll = (slow: boolean) => { const lab = plus(); if (slow) tap(lab, 'left_bumper'); const from = pose(lab).z; drive(lab, 1, { left_stick_y: 1 }); return Math.abs(pose(lab).z - from); };
+    expect(roll(true)).toBeLessThan(roll(false) * 0.8);
   });
 });

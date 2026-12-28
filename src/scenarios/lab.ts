@@ -17,14 +17,14 @@ export const STARTS = ['hive', 'far', 'side', 'open'] as const;
 export type StartPlace = (typeof STARTS)[number];
 const TEAM = 0;
 export function startPose(place: StartPlace, field: FieldData, robot: RobotData): Pose {
-  // 'open' is no legal start: free floor all round, to try a drive or a turn.
-  return place === 'hive' ? startOf(field, robot) : place === 'far' ? farStart(field, robot) : place === 'side' ? sideStart(field, robot) : { x: -1.1, z: 0.35, yaw: 0 };
+  // 'open' is no place in a match: only tiles and walls, to try a drive or a turn.
+  return place === 'hive' ? startOf(field, robot) : place === 'far' ? farStart(field, robot) : place === 'side' ? sideStart(field, robot) : { x: -0.5, z: 0.6, yaw: 0 };
 }
 
 /** idle: robot waits at its place. working: AUTO is being worked out. init, live: TeleOp in real time. replay: a finished run. */
 export type LabPhase = 'idle' | 'working' | 'init' | 'live' | 'replay';
 export interface LabResult {
-  kind: OpModeInfo['kind']; error: Failure | null;
+  kind: OpModeInfo['kind']; /** Practice floor: nothing to score. */ bare: boolean; error: Failure | null;
   /** Match time when the program returned by itself, or when it was stopped. */
   ended: number | null;
   /** Metres moved between INIT and START. */
@@ -37,7 +37,7 @@ export interface Tally { done: number; runs: number; leave: number; park: number
 export function resultOf(s: Session): LabResult {
   const { arena } = s, auto = s.input.op.kind === 'auto', facts = arena.factsAt(auto ? AUTO : arena.t).robots[0]!;
   return {
-    kind: s.input.op.kind, error: s.error, ended: s.ended, movedInInit: s.movedInInit, leave: !facts.touchingWall, park: facts.inOwnLoadingZone,
+    kind: s.input.op.kind, bare: s.input.bare ?? false, error: s.error, ended: s.ended, movedInInit: s.movedInInit, leave: !facts.touchingWall, park: facts.inOwnLoadingZone,
     tips: arena.events.filter((e) => e.kind === 'tip' && e.hive === 'red').length, shots: arena.shots.length, held: arena.held.length,
     points: scoreLines(arena.events).filter((l) => l.alliance === 'red').reduce((n, l) => n + l.points, 0),
     touches: arena.robot.touches.map(({ t, what }) => ({ t, what })),
@@ -73,7 +73,7 @@ export class Lab {
     };
   }
 
-  private fresh(begin = 0) { return new Arena({ field: this.field, robot: this.robot, team: TEAM, start: startPose(this.place, this.field, this.robot), begin }); }
+  private fresh(begin = 0) { return new Arena({ field: this.field, robot: this.robot, team: TEAM, start: startPose(this.place, this.field, this.robot), begin, bare: this.place === 'open' }); }
   private screenAt(m: number) {
     const s = this.session?.screen;
     if (!s) return '';
@@ -97,7 +97,7 @@ export class Lab {
     this.cut = cutOut(TELEOP_START, Infinity, 0, MATCH_END + AFTER);
     this.go('init', 'capLabInit');
   }
-  private make(program: Compiled, op: OpModeInfo, run: number) { return new Session({ field: this.field, robot: this.robot, team: TEAM, start: startPose(this.place, this.field, this.robot), program, op, run }); }
+  private make(program: Compiled, op: OpModeInfo, run: number) { return new Session({ field: this.field, robot: this.robot, team: TEAM, start: startPose(this.place, this.field, this.robot), program, op, run, bare: this.place === 'open' }); }
 
   /** The START button. */
   start() { if (this.phase === 'init') { this.session!.press(); this.go('live', 'capLabLive'); } }
@@ -121,7 +121,7 @@ export class Lab {
       s.advance(dt);
       if (s.error && this.phase === 'init') s.stop();
       this.version++;
-      if (this.arena.events.length !== this.seen) { this.seen = this.arena.events.length; this.lines = scoreLines(this.arena.events); }
+      if (this.arena.events.length !== this.seen) { this.seen = this.arena.events.length; this.lines = this.place === 'open' ? [] : scoreLines(this.arena.events); }
       this.duration = Math.max(0.01, this.arena.t - this.arena.begin);
       if (s.done) this.finish();
     } else if (this.tally && this.tally.done < this.tally.runs) {
@@ -138,7 +138,7 @@ export class Lab {
 
   private finish() {
     const s = this.session!, r = (this.result = resultOf(s)), { arena } = this;
-    this.lines = scoreLines(arena.events);
+    this.lines = r.bare ? [] : scoreLines(arena.events);
     let captions: Caption[];
     if (r.kind === 'auto') {
       // The wait between the last movement and the end of AUTO is cut out.
@@ -146,7 +146,7 @@ export class Lab {
       this.cut = cutOut(0, cutFrom, AUTO - 3, AUTO + AFTER);
       captions = [{ from: 0, key: 'capLabReplay' }];
       if (this.cut.duration < AUTO + AFTER) captions.push({ from: cutFrom, key: 'capSkip' });
-      captions.push({ from: this.cut.clipTime(AUTO), key: !r.leave ? 'capRunEndNone' : !r.park ? 'capRunEndLeave' : 'capAutoEnd' });
+      captions.push({ from: this.cut.clipTime(AUTO), key: r.bare ? 'capLabReplay' : !r.leave ? 'capRunEndNone' : !r.park ? 'capRunEndLeave' : 'capAutoEnd' });
       this.duration = this.cut.duration;
     } else captions = [{ from: 0, key: 'capLabReplay' }];
     if (r.error) captions = [{ from: 0, key: 'capLabError' }];

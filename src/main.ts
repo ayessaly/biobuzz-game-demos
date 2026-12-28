@@ -111,7 +111,7 @@ async function run(ui: Ui, clock: Clock, field: FieldData, robot: RobotData, sce
     const match = scenario.matchTime(t);
     const settled = linesNow().filter((l) => l.t <= match);
     const fresh = settled.filter((l) => t - scenario.clipTime(l.t) < CALLOUT);
-    const pending = pendingLines(match, scenario.factsAt(match));
+    const pending = state.bare ? [] : pendingLines(match, scenario.factsAt(match));
     const placed = (scenario.placed ?? []).filter((q) => q.t <= match && t - scenario.clipTime(q.t) < CALLOUT).slice(-1).filter(() => pending.length);
     ui.scoreboard.show({ match, settled, fresh, pending, placed, full: scenario.full });
     ui.showCaption(scenario.captions.filter((c) => c.from <= t).at(-1)!.key);
@@ -173,6 +173,7 @@ async function run(ui: Ui, clock: Clock, field: FieldData, robot: RobotData, sce
       fieldView.setHiveAngle('red', state.hives.red);
       fieldView.setHiveAngle('blue', state.hives.blue);
       balls.setPositions(state.balls);
+      fieldView.setBare(state.bare ?? false);
       showScore(shown);
     }
     if (guided) guide();

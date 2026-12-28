@@ -21,5 +21,5 @@ Sources:
 Decision (24 December 2026): the project owner chose to publish these models for students and teachers, without charge, with the credits shown on the page. If FIRST, goBILDA or REV objects, take the page down or replace the models.
 
 ## Code
-- `autosim/opmodes/StarterBotAuto.java`, `src/examples/BioBuzzStarterBotTeleop.java`: goBILDA (Base 10 Assets, LLC), MIT licence, text inside the files.
+- `autosim/opmodes/StarterBotAuto.java`, `src/examples/BioBuzzStarterBotTeleop.java`, `src/examples/lessons/StarterBotTeleOp.java` and `StarterBotTeleOpPlus.java` (shortened from it): goBILDA (Base 10 Assets, LLC), MIT licence, text inside the files.
 - `src/java/sdk.txt`, `src/java/sdkNames.txt`: names of classes and methods taken from the FTC SDK 12.0 by FIRST (BSD 3-Clause Clear licence). No SDK code is included.
