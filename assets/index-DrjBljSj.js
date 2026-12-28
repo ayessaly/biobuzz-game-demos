@@ -5103,10 +5103,10 @@ public class MyAuto extends LinearOpMode {
         telemetry.update();
         waitForStart();
 
-        // Drive forward for one second.
-        leftDrive.setPower(0.5);
-        rightDrive.setPower(0.5);
-        sleep(1000);
+        // The front bumper starts on the wall: drive backwards first.
+        leftDrive.setPower(-0.5);
+        rightDrive.setPower(-0.5);
+        sleep(700);
 
         // Turn right for half a second.
         leftDrive.setPower(0.4);
@@ -6009,10 +6009,10 @@ public class MyAuto extends LinearOpMode {
         telemetry.update();
         waitForStart();
 
-        // Drive forward for one second.
-        leftDrive.setPower(0.5);
-        rightDrive.setPower(0.5);
-        sleep(1000);
+        // The front bumper starts on the wall: drive backwards first.
+        leftDrive.setPower(-0.5);
+        rightDrive.setPower(-0.5);
+        sleep(700);
 
         // Turn right for half a second.
         leftDrive.setPower(0.4);
