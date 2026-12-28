@@ -1,8 +1,8 @@
 // Keeps the whole site in the browser, so it opens without internet (for example on the robot's Wi-Fi).
 // scripts/offline.mjs fills in the file list and a version made from the files' contents.
-const FILES = ["BIOBUZZ-all-demos.html","assets/index-Czz0_ww1.css","assets/index-DrjBljSj.js","","models/field.glb","models/field.json","models/game-foulG402.json","models/game-foulG403.json","models/game-foulG407.json","models/game-foulG408.json","models/game-foulG409.json","models/game-foulG410.json","models/game-foulG421.json","models/game-foulG426.json","models/game-matchNew.json","models/game-matchStrong.json","models/hive_blue.glb","models/hive_red.glb","models/robot.json","models/run-duo.json","models/run-gobilda.json","models/run-park.json","models/run-side.json","models/starterbot.glb"];
+const FILES = ["BIOBUZZ-all-demos.html","assets/index-Bfy3sk58.css","assets/index-BqZHcXdk.js","","models/field.glb","models/field.json","models/game-foulG402.json","models/game-foulG403.json","models/game-foulG407.json","models/game-foulG408.json","models/game-foulG409.json","models/game-foulG410.json","models/game-foulG421.json","models/game-foulG426.json","models/game-matchNew.json","models/game-matchStrong.json","models/hive_blue.glb","models/hive_red.glb","models/robot.json","models/run-duo.json","models/run-gobilda.json","models/run-park.json","models/run-side.json","models/starterbot.glb"];
 // Other sites on the same github.io address have their own caches: touch only names that start with ours.
-const OURS = 'biobuzz-demos-', CACHE = OURS + '5004b2f1be3f';
+const OURS = 'biobuzz-demos-', CACHE = OURS + '9b6c098030b3';
 const scope = self.registration.scope;
 
 // All files or nothing: a half-saved site is never used.
