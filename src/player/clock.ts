@@ -7,7 +7,11 @@ export class Clock {
   private running = false;
   private rate: Speed = 1;
   private listeners = new Set<() => void>();
-  constructor(readonly duration: number) {}
+  constructor(private length: number) {}
+
+  get duration() { return this.length; }
+  /** Another clip, or a longer one: go to this time in it. */
+  setDuration(length: number, at: number) { this.length = length; this.t = Math.min(length, at); this.emit(); }
 
   get time() { return this.t; }
   get playing() { return this.running; }

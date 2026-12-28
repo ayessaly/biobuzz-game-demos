@@ -1,0 +1,603 @@
+abstract class com.qualcomm.robotcore.eventloop.opmode.OpMode extends com.qualcomm.robotcore.eventloop.opmode.OpModeInternal {
+ static final java.util.HashMap<java.lang.String, java.lang.Object> blackboard;
+ double time;
+ int msStuckDetectInit;
+ int msStuckDetectInitLoop;
+ int msStuckDetectStart;
+ int msStuckDetectLoop;
+ com.qualcomm.robotcore.eventloop.opmode.OpMode();
+ abstract void init();
+ void init_loop();
+ void start();
+ abstract void loop();
+ void stop();
+ final void terminateOpModeNow();
+ double getRuntime();
+ void resetRuntime();
+ void updateTelemetry(org.firstinspires.ftc.robotcore.external.Telemetry);
+ final void internalUpdateTelemetryNow(com.qualcomm.robotcore.robocol.TelemetryMessage);
+ void internalPreInit();
+ void internalPostInitLoop();
+ void internalPostLoop();
+}
+abstract class com.qualcomm.robotcore.eventloop.opmode.OpModeInternal {
+ static final int MS_BEFORE_FORCE_STOP_AFTER_STOP_REQUESTED = 900;
+ com.qualcomm.robotcore.hardware.Gamepad gamepad1;
+ com.qualcomm.robotcore.hardware.Gamepad gamepad2;
+ org.firstinspires.ftc.robotcore.external.Telemetry telemetry;
+ com.qualcomm.robotcore.hardware.HardwareMap hardwareMap;
+ int msStuckDetectStop;
+ final void requestOpModeStop();
+}
+abstract class com.qualcomm.robotcore.eventloop.opmode.LinearOpMode extends com.qualcomm.robotcore.eventloop.opmode.OpMode {
+ com.qualcomm.robotcore.eventloop.opmode.LinearOpMode();
+ abstract void runOpMode() throws java.lang.InterruptedException;
+ void waitForStart();
+ final void idle();
+ final void sleep(long);
+ final boolean opModeIsActive();
+ final boolean opModeInInit();
+ final boolean isStarted();
+ final boolean isStopRequested();
+ final void init();
+ final void init_loop();
+ final void start();
+ final void loop();
+ final void stop();
+}
+interface com.qualcomm.robotcore.eventloop.opmode.Autonomous extends java.lang.annotation.Annotation {
+ abstract java.lang.String name();
+ abstract java.lang.String group();
+ abstract java.lang.String preselectTeleOp();
+}
+interface com.qualcomm.robotcore.eventloop.opmode.TeleOp extends java.lang.annotation.Annotation {
+ abstract java.lang.String name();
+ abstract java.lang.String group();
+}
+interface com.qualcomm.robotcore.eventloop.opmode.Disabled extends java.lang.annotation.Annotation {
+}
+interface com.qualcomm.robotcore.hardware.HardwareDevice {
+ abstract com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer getManufacturer();
+ abstract java.lang.String getDeviceName();
+ abstract java.lang.String getConnectionInfo();
+ abstract int getVersion();
+ abstract void resetDeviceConfigurationForOpMode();
+ abstract void close();
+}
+final class com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer extends java.lang.Enum<com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer> {
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer Unknown;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer Other;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer Lego;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer HiTechnic;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer ModernRobotics;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer Adafruit;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer Matrix;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer Lynx;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer AMS;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer STMicroelectronics;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer Broadcom;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer DFRobot;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer DigitalChickenLabs;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer SparkFun;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer MaxBotix;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer LimelightVision;
+ static final com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer GoBilda;
+ static com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer[] values();
+ static com.qualcomm.robotcore.hardware.HardwareDevice$Manufacturer valueOf(java.lang.String);
+}
+interface com.qualcomm.robotcore.hardware.DcMotor extends com.qualcomm.robotcore.hardware.DcMotorSimple {
+ abstract com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType getMotorType();
+ abstract void setMotorType(com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType);
+ abstract com.qualcomm.robotcore.hardware.DcMotorController getController();
+ abstract int getPortNumber();
+ abstract void setZeroPowerBehavior(com.qualcomm.robotcore.hardware.DcMotor$ZeroPowerBehavior);
+ abstract com.qualcomm.robotcore.hardware.DcMotor$ZeroPowerBehavior getZeroPowerBehavior();
+ abstract void setPowerFloat();
+ abstract boolean getPowerFloat();
+ abstract void setTargetPosition(int);
+ abstract int getTargetPosition();
+ abstract boolean isBusy();
+ abstract int getCurrentPosition();
+ abstract void setMode(com.qualcomm.robotcore.hardware.DcMotor$RunMode);
+ abstract com.qualcomm.robotcore.hardware.DcMotor$RunMode getMode();
+}
+final class com.qualcomm.robotcore.hardware.DcMotor$RunMode extends java.lang.Enum<com.qualcomm.robotcore.hardware.DcMotor$RunMode> {
+ static final com.qualcomm.robotcore.hardware.DcMotor$RunMode RUN_WITHOUT_ENCODER;
+ static final com.qualcomm.robotcore.hardware.DcMotor$RunMode RUN_USING_ENCODER;
+ static final com.qualcomm.robotcore.hardware.DcMotor$RunMode RUN_TO_POSITION;
+ static final com.qualcomm.robotcore.hardware.DcMotor$RunMode STOP_AND_RESET_ENCODER;
+ static final com.qualcomm.robotcore.hardware.DcMotor$RunMode RUN_WITHOUT_ENCODERS;
+ static final com.qualcomm.robotcore.hardware.DcMotor$RunMode RUN_USING_ENCODERS;
+ static final com.qualcomm.robotcore.hardware.DcMotor$RunMode RESET_ENCODERS;
+ static com.qualcomm.robotcore.hardware.DcMotor$RunMode[] values();
+ static com.qualcomm.robotcore.hardware.DcMotor$RunMode valueOf(java.lang.String);
+ com.qualcomm.robotcore.hardware.DcMotor$RunMode migrate();
+ boolean isPIDMode();
+}
+final class com.qualcomm.robotcore.hardware.DcMotor$ZeroPowerBehavior extends java.lang.Enum<com.qualcomm.robotcore.hardware.DcMotor$ZeroPowerBehavior> {
+ static final com.qualcomm.robotcore.hardware.DcMotor$ZeroPowerBehavior UNKNOWN;
+ static final com.qualcomm.robotcore.hardware.DcMotor$ZeroPowerBehavior BRAKE;
+ static final com.qualcomm.robotcore.hardware.DcMotor$ZeroPowerBehavior FLOAT;
+ static com.qualcomm.robotcore.hardware.DcMotor$ZeroPowerBehavior[] values();
+ static com.qualcomm.robotcore.hardware.DcMotor$ZeroPowerBehavior valueOf(java.lang.String);
+}
+interface com.qualcomm.robotcore.hardware.DcMotorEx extends com.qualcomm.robotcore.hardware.DcMotor {
+ abstract void setMotorEnable();
+ abstract void setMotorDisable();
+ abstract boolean isMotorEnabled();
+ abstract void setVelocity(double);
+ abstract void setVelocity(double, org.firstinspires.ftc.robotcore.external.navigation.AngleUnit);
+ abstract double getVelocity();
+ abstract double getVelocity(org.firstinspires.ftc.robotcore.external.navigation.AngleUnit);
+ abstract void setPIDCoefficients(com.qualcomm.robotcore.hardware.DcMotor$RunMode, com.qualcomm.robotcore.hardware.PIDCoefficients);
+ abstract void setPIDFCoefficients(com.qualcomm.robotcore.hardware.DcMotor$RunMode, com.qualcomm.robotcore.hardware.PIDFCoefficients) throws java.lang.UnsupportedOperationException;
+ abstract void setVelocityPIDFCoefficients(double, double, double, double);
+ abstract void setPositionPIDFCoefficients(double);
+ abstract com.qualcomm.robotcore.hardware.PIDCoefficients getPIDCoefficients(com.qualcomm.robotcore.hardware.DcMotor$RunMode);
+ abstract com.qualcomm.robotcore.hardware.PIDFCoefficients getPIDFCoefficients(com.qualcomm.robotcore.hardware.DcMotor$RunMode);
+ abstract void setTargetPositionTolerance(int);
+ abstract int getTargetPositionTolerance();
+ abstract double getCurrent(org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit);
+ abstract double getCurrentAlert(org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit);
+ abstract void setCurrentAlert(double, org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit);
+ abstract boolean isOverCurrent();
+}
+interface com.qualcomm.robotcore.hardware.DcMotorSimple extends com.qualcomm.robotcore.hardware.HardwareDevice {
+ abstract void setDirection(com.qualcomm.robotcore.hardware.DcMotorSimple$Direction);
+ abstract com.qualcomm.robotcore.hardware.DcMotorSimple$Direction getDirection();
+ abstract void setPower(double);
+ abstract double getPower();
+}
+final class com.qualcomm.robotcore.hardware.DcMotorSimple$Direction extends java.lang.Enum<com.qualcomm.robotcore.hardware.DcMotorSimple$Direction> {
+ static final com.qualcomm.robotcore.hardware.DcMotorSimple$Direction FORWARD;
+ static final com.qualcomm.robotcore.hardware.DcMotorSimple$Direction REVERSE;
+ static com.qualcomm.robotcore.hardware.DcMotorSimple$Direction[] values();
+ static com.qualcomm.robotcore.hardware.DcMotorSimple$Direction valueOf(java.lang.String);
+ com.qualcomm.robotcore.hardware.DcMotorSimple$Direction inverted();
+}
+interface com.qualcomm.robotcore.hardware.CRServo extends com.qualcomm.robotcore.hardware.DcMotorSimple {
+ abstract com.qualcomm.robotcore.hardware.ServoController getController();
+ abstract int getPortNumber();
+}
+interface com.qualcomm.robotcore.hardware.Servo extends com.qualcomm.robotcore.hardware.HardwareDevice {
+ static final double MIN_POSITION = 0.0d;
+ static final double MAX_POSITION = 1.0d;
+ abstract com.qualcomm.robotcore.hardware.ServoController getController();
+ abstract int getPortNumber();
+ abstract void setDirection(com.qualcomm.robotcore.hardware.Servo$Direction);
+ abstract com.qualcomm.robotcore.hardware.Servo$Direction getDirection();
+ abstract void setPosition(double);
+ abstract double getPosition();
+ abstract void scaleRange(double, double);
+}
+final class com.qualcomm.robotcore.hardware.Servo$Direction extends java.lang.Enum<com.qualcomm.robotcore.hardware.Servo$Direction> {
+ static final com.qualcomm.robotcore.hardware.Servo$Direction FORWARD;
+ static final com.qualcomm.robotcore.hardware.Servo$Direction REVERSE;
+ static com.qualcomm.robotcore.hardware.Servo$Direction[] values();
+ static com.qualcomm.robotcore.hardware.Servo$Direction valueOf(java.lang.String);
+}
+class com.qualcomm.robotcore.hardware.Gamepad extends com.qualcomm.robotcore.robocol.RobocolParsableBase {
+ static final int ID_UNASSOCIATED = -1;
+ static final int ID_SYNTHETIC = -2;
+ com.qualcomm.robotcore.hardware.Gamepad$Type type;
+ float left_stick_x;
+ float left_stick_y;
+ float right_stick_x;
+ float right_stick_y;
+ boolean dpad_up;
+ boolean dpad_down;
+ boolean dpad_left;
+ boolean dpad_right;
+ boolean a;
+ boolean b;
+ boolean x;
+ boolean y;
+ boolean guide;
+ boolean start;
+ boolean back;
+ boolean left_bumper;
+ boolean right_bumper;
+ boolean left_stick_button;
+ boolean right_stick_button;
+ float left_trigger;
+ float right_trigger;
+ static final float DEFAULT_TRIGGER_THRESHOLD = 0.5f;
+ boolean left_trigger_pressed;
+ boolean right_trigger_pressed;
+ boolean circle;
+ boolean cross;
+ boolean triangle;
+ boolean square;
+ boolean share;
+ boolean options;
+ boolean touchpad;
+ boolean touchpad_finger_1;
+ boolean touchpad_finger_2;
+ float touchpad_finger_1_x;
+ float touchpad_finger_1_y;
+ float touchpad_finger_2_x;
+ float touchpad_finger_2_y;
+ boolean ps;
+ int id;
+ long timestamp;
+ org.firstinspires.ftc.robotcore.internal.collections.EvictingBlockingQueue<com.qualcomm.robotcore.hardware.Gamepad$LedEffect> ledQueue;
+ static final int LED_DURATION_CONTINUOUS = -1;
+ org.firstinspires.ftc.robotcore.internal.collections.EvictingBlockingQueue<com.qualcomm.robotcore.hardware.Gamepad$RumbleEffect> rumbleQueue;
+ long nextRumbleApproxFinishTime;
+ static final int RUMBLE_DURATION_CONTINUOUS = -1;
+ void setTriggerThreshold(float);
+ float getTriggerThreshold();
+ org.firstinspires.ftc.robotcore.internal.ui.GamepadUser getUser();
+ void setUser(org.firstinspires.ftc.robotcore.internal.ui.GamepadUser);
+ void setUserForEffects(byte);
+ void setGamepadId(int);
+ int getGamepadId();
+ void setTimestamp(long);
+ void refreshTimestamp();
+ com.qualcomm.robotcore.hardware.Gamepad();
+ void copy(com.qualcomm.robotcore.hardware.Gamepad);
+ void reset();
+ com.qualcomm.robotcore.robocol.RobocolParsable$MsgType getRobocolMsgType();
+ byte[] toByteArray();
+ void fromByteArray(byte[]);
+ boolean atRest();
+ com.qualcomm.robotcore.hardware.Gamepad$Type type();
+ java.lang.String toString();
+ void setLedColor(double, double, double, int);
+ void runLedEffect(com.qualcomm.robotcore.hardware.Gamepad$LedEffect);
+ void runRumbleEffect(com.qualcomm.robotcore.hardware.Gamepad$RumbleEffect);
+ void rumble(int);
+ void rumble(double, double, int);
+ void stopRumble();
+ void rumbleBlips(int);
+ boolean isRumbling();
+ void resetEdgeDetection();
+ boolean dpadUpWasPressed();
+ boolean dpadUpWasReleased();
+ boolean dpadDownWasPressed();
+ boolean dpadDownWasReleased();
+ boolean dpadLeftWasPressed();
+ boolean dpadLeftWasReleased();
+ boolean dpadRightWasPressed();
+ boolean dpadRightWasReleased();
+ boolean aWasPressed();
+ boolean aWasReleased();
+ boolean bWasPressed();
+ boolean bWasReleased();
+ boolean xWasPressed();
+ boolean xWasReleased();
+ boolean yWasPressed();
+ boolean yWasReleased();
+ boolean guideWasPressed();
+ boolean guideWasReleased();
+ boolean startWasPressed();
+ boolean startWasReleased();
+ boolean backWasPressed();
+ boolean backWasReleased();
+ boolean leftBumperWasPressed();
+ boolean leftBumperWasReleased();
+ boolean rightBumperWasPressed();
+ boolean rightBumperWasReleased();
+ boolean leftStickButtonWasPressed();
+ boolean leftStickButtonWasReleased();
+ boolean rightStickButtonWasPressed();
+ boolean rightStickButtonWasReleased();
+ boolean circleWasPressed();
+ boolean circleWasReleased();
+ boolean crossWasPressed();
+ boolean crossWasReleased();
+ boolean triangleWasPressed();
+ boolean triangleWasReleased();
+ boolean squareWasPressed();
+ boolean squareWasReleased();
+ boolean shareWasPressed();
+ boolean shareWasReleased();
+ boolean optionsWasPressed();
+ boolean optionsWasReleased();
+ boolean touchpadWasPressed();
+ boolean touchpadWasReleased();
+ boolean psWasPressed();
+ boolean psWasReleased();
+ boolean leftTriggerWasPressed();
+ boolean leftTriggerWasReleased();
+ boolean rightTriggerWasPressed();
+ boolean rightTriggerWasReleased();
+}
+class com.qualcomm.robotcore.hardware.HardwareMap implements java.lang.Iterable<com.qualcomm.robotcore.hardware.HardwareDevice> {
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.DcMotorController> dcMotorController;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.DcMotor> dcMotor;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.ServoController> servoController;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.Servo> servo;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.CRServo> crservo;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.TouchSensorMultiplexer> touchSensorMultiplexer;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.AnalogInput> analogInput;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.DigitalChannel> digitalChannel;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.OpticalDistanceSensor> opticalDistanceSensor;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.TouchSensor> touchSensor;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.PWMOutput> pwmOutput;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.I2cDevice> i2cDevice;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.I2cDeviceSynch> i2cDeviceSynch;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.ColorSensor> colorSensor;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.LED> led;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.AccelerationSensor> accelerationSensor;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.CompassSensor> compassSensor;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.GyroSensor> gyroSensor;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.IrSeekerSensor> irSeekerSensor;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.LightSensor> lightSensor;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.UltrasonicSensor> ultrasonicSensor;
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<com.qualcomm.robotcore.hardware.VoltageSensor> voltageSensor;
+ final java.util.List<com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<? extends com.qualcomm.robotcore.hardware.HardwareDevice>> allDeviceMappings;
+ final android.content.Context appContext;
+ com.qualcomm.robotcore.hardware.HardwareMap(android.content.Context, com.qualcomm.robotcore.eventloop.opmode.OpModeManagerNotifier);
+ <T> T get(java.lang.Class<? extends T>, java.lang.String);
+ <T> T tryGet(java.lang.Class<? extends T>, java.lang.String);
+ <T> T get(java.lang.Class<? extends T>, com.qualcomm.robotcore.util.SerialNumber);
+ com.qualcomm.robotcore.hardware.HardwareDevice get(java.lang.String);
+ <T> java.util.List<T> getAll(java.lang.Class<? extends T>);
+ java.util.SortedSet<java.lang.String> getAllNames(java.lang.Class<? extends com.qualcomm.robotcore.hardware.HardwareDevice>);
+ void put(java.lang.String, com.qualcomm.robotcore.hardware.HardwareDevice);
+ void put(java.lang.String, java.util.List<com.qualcomm.robotcore.hardware.HardwareDevice>);
+ void put(com.qualcomm.robotcore.util.SerialNumber, java.lang.String, com.qualcomm.robotcore.hardware.HardwareDevice);
+ boolean remove(java.lang.String, com.qualcomm.robotcore.hardware.HardwareDevice);
+ boolean remove(com.qualcomm.robotcore.util.SerialNumber, java.lang.String, com.qualcomm.robotcore.hardware.HardwareDevice);
+ java.util.Set<java.lang.String> getNamesOf(com.qualcomm.robotcore.hardware.HardwareDevice);
+ int size();
+ java.util.Iterator<com.qualcomm.robotcore.hardware.HardwareDevice> iterator();
+ java.lang.Iterable<com.qualcomm.robotcore.hardware.HardwareDevice> unsafeIterable();
+ void logDevices();
+}
+class com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping<DEVICE_TYPE extends com.qualcomm.robotcore.hardware.HardwareDevice> implements java.lang.Iterable<DEVICE_TYPE> {
+ com.qualcomm.robotcore.hardware.HardwareMap$DeviceMapping(java.lang.Class<DEVICE_TYPE>);
+ java.lang.Class<DEVICE_TYPE> getDeviceTypeClass();
+ DEVICE_TYPE cast(java.lang.Object);
+ DEVICE_TYPE get(java.lang.String);
+ void put(java.lang.String, DEVICE_TYPE);
+ void put(com.qualcomm.robotcore.util.SerialNumber, java.lang.String, DEVICE_TYPE);
+ void putLocal(java.lang.String, DEVICE_TYPE);
+ boolean contains(java.lang.String);
+ boolean remove(java.lang.String);
+ boolean remove(com.qualcomm.robotcore.util.SerialNumber, java.lang.String);
+ java.util.Iterator<DEVICE_TYPE> iterator();
+ java.util.Set<java.util.Map$Entry<java.lang.String, DEVICE_TYPE>> entrySet();
+ int size();
+}
+interface com.qualcomm.robotcore.hardware.IMU extends com.qualcomm.robotcore.hardware.HardwareDevice {
+ abstract boolean initialize(com.qualcomm.robotcore.hardware.IMU$Parameters);
+ abstract void resetYaw();
+ abstract org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles getRobotYawPitchRollAngles();
+ abstract org.firstinspires.ftc.robotcore.external.navigation.Orientation getRobotOrientation(org.firstinspires.ftc.robotcore.external.navigation.AxesReference, org.firstinspires.ftc.robotcore.external.navigation.AxesOrder, org.firstinspires.ftc.robotcore.external.navigation.AngleUnit);
+ abstract org.firstinspires.ftc.robotcore.external.navigation.Quaternion getRobotOrientationAsQuaternion();
+ abstract org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity getRobotAngularVelocity(org.firstinspires.ftc.robotcore.external.navigation.AngleUnit);
+}
+class com.qualcomm.robotcore.hardware.IMU$Parameters {
+ com.qualcomm.robotcore.hardware.ImuOrientationOnRobot imuOrientationOnRobot;
+ com.qualcomm.robotcore.hardware.IMU$Parameters(com.qualcomm.robotcore.hardware.ImuOrientationOnRobot);
+ com.qualcomm.robotcore.hardware.IMU$Parameters copy();
+}
+interface com.qualcomm.robotcore.hardware.ImuOrientationOnRobot {
+ abstract org.firstinspires.ftc.robotcore.external.navigation.Quaternion imuCoordinateSystemOrientationFromPerspectiveOfRobot();
+ abstract org.firstinspires.ftc.robotcore.external.navigation.Quaternion imuRotationOffset();
+ abstract org.firstinspires.ftc.robotcore.external.navigation.Quaternion angularVelocityTransform();
+}
+class com.qualcomm.robotcore.hardware.PIDFCoefficients {
+ double p;
+ double i;
+ double d;
+ double f;
+ com.qualcomm.robotcore.hardware.MotorControlAlgorithm algorithm;
+ java.lang.String toString();
+ com.qualcomm.robotcore.hardware.PIDFCoefficients();
+ com.qualcomm.robotcore.hardware.PIDFCoefficients(double, double, double, double, com.qualcomm.robotcore.hardware.MotorControlAlgorithm);
+ com.qualcomm.robotcore.hardware.PIDFCoefficients(double, double, double, double);
+ com.qualcomm.robotcore.hardware.PIDFCoefficients(com.qualcomm.robotcore.hardware.PIDFCoefficients);
+ com.qualcomm.robotcore.hardware.PIDFCoefficients(com.qualcomm.robotcore.hardware.PIDCoefficients);
+}
+class com.qualcomm.robotcore.hardware.PIDCoefficients {
+ double p;
+ double i;
+ double d;
+ java.lang.String toString();
+ com.qualcomm.robotcore.hardware.PIDCoefficients();
+ com.qualcomm.robotcore.hardware.PIDCoefficients(double, double, double);
+}
+interface com.qualcomm.robotcore.hardware.VoltageSensor extends com.qualcomm.robotcore.hardware.HardwareDevice {
+ abstract double getVoltage();
+}
+class com.qualcomm.robotcore.util.ElapsedTime {
+ static final long SECOND_IN_NANO = 1000000000l;
+ static final long MILLIS_IN_NANO = 1000000l;
+ com.qualcomm.robotcore.util.ElapsedTime();
+ com.qualcomm.robotcore.util.ElapsedTime(long);
+ com.qualcomm.robotcore.util.ElapsedTime(com.qualcomm.robotcore.util.ElapsedTime$Resolution);
+ long now(java.util.concurrent.TimeUnit);
+ void reset();
+ double startTime();
+ long startTimeNanoseconds();
+ double time();
+ long time(java.util.concurrent.TimeUnit);
+ double seconds();
+ double milliseconds();
+ long nanoseconds();
+ com.qualcomm.robotcore.util.ElapsedTime$Resolution getResolution();
+ void log(java.lang.String);
+ java.lang.String toString();
+}
+final class com.qualcomm.robotcore.util.ElapsedTime$Resolution extends java.lang.Enum<com.qualcomm.robotcore.util.ElapsedTime$Resolution> {
+ static final com.qualcomm.robotcore.util.ElapsedTime$Resolution SECONDS;
+ static final com.qualcomm.robotcore.util.ElapsedTime$Resolution MILLISECONDS;
+ static com.qualcomm.robotcore.util.ElapsedTime$Resolution[] values();
+ static com.qualcomm.robotcore.util.ElapsedTime$Resolution valueOf(java.lang.String);
+}
+class com.qualcomm.robotcore.util.Range {
+ static double scale(double, double, double, double, double);
+ static double clip(double, double, double);
+ static float clip(float, float, float);
+ static int clip(int, int, int);
+ static short clip(short, short, short);
+ static byte clip(byte, byte, byte);
+ static void throwIfRangeIsInvalid(double, double, double) throws java.lang.IllegalArgumentException;
+ static void throwIfRangeIsInvalid(int, int, int) throws java.lang.IllegalArgumentException;
+}
+interface org.firstinspires.ftc.robotcore.external.Telemetry {
+ abstract org.firstinspires.ftc.robotcore.external.Telemetry$Item addData(java.lang.String, java.lang.String, java.lang.Object...);
+ abstract org.firstinspires.ftc.robotcore.external.Telemetry$Item addData(java.lang.String, java.lang.Object);
+ abstract <T> org.firstinspires.ftc.robotcore.external.Telemetry$Item addData(java.lang.String, org.firstinspires.ftc.robotcore.external.Func<T>);
+ abstract <T> org.firstinspires.ftc.robotcore.external.Telemetry$Item addData(java.lang.String, java.lang.String, org.firstinspires.ftc.robotcore.external.Func<T>);
+ abstract boolean removeItem(org.firstinspires.ftc.robotcore.external.Telemetry$Item);
+ abstract void clear();
+ abstract void clearAll();
+ abstract java.lang.Object addAction(java.lang.Runnable);
+ abstract boolean removeAction(java.lang.Object);
+ abstract void speak(java.lang.String);
+ abstract void speak(java.lang.String, java.lang.String, java.lang.String);
+ abstract boolean update();
+ abstract org.firstinspires.ftc.robotcore.external.Telemetry$Line addLine();
+ abstract org.firstinspires.ftc.robotcore.external.Telemetry$Line addLine(java.lang.String);
+ abstract boolean removeLine(org.firstinspires.ftc.robotcore.external.Telemetry$Line);
+ abstract boolean isAutoClear();
+ abstract void setAutoClear(boolean);
+ abstract int getMsTransmissionInterval();
+ abstract void setMsTransmissionInterval(int);
+ abstract java.lang.String getItemSeparator();
+ abstract void setItemSeparator(java.lang.String);
+ abstract java.lang.String getCaptionValueSeparator();
+ abstract void setCaptionValueSeparator(java.lang.String);
+ abstract void setDisplayFormat(org.firstinspires.ftc.robotcore.external.Telemetry$DisplayFormat);
+ default void setNumDecimalPlaces(int, int);
+ abstract org.firstinspires.ftc.robotcore.external.Telemetry$Log log();
+}
+interface org.firstinspires.ftc.robotcore.external.Telemetry$Item {
+ abstract java.lang.String getCaption();
+ abstract org.firstinspires.ftc.robotcore.external.Telemetry$Item setCaption(java.lang.String);
+ abstract org.firstinspires.ftc.robotcore.external.Telemetry$Item setValue(java.lang.String, java.lang.Object...);
+ abstract org.firstinspires.ftc.robotcore.external.Telemetry$Item setValue(java.lang.Object);
+ abstract <T> org.firstinspires.ftc.robotcore.external.Telemetry$Item setValue(org.firstinspires.ftc.robotcore.external.Func<T>);
+ abstract <T> org.firstinspires.ftc.robotcore.external.Telemetry$Item setValue(java.lang.String, org.firstinspires.ftc.robotcore.external.Func<T>);
+ abstract org.firstinspires.ftc.robotcore.external.Telemetry$Item setRetained(java.lang.Boolean);
+ abstract boolean isRetained();
+ abstract org.firstinspires.ftc.robotcore.external.Telemetry$Item addData(java.lang.String, java.lang.String, java.lang.Object...);
+ abstract org.firstinspires.ftc.robotcore.external.Telemetry$Item addData(java.lang.String, java.lang.Object);
+ abstract <T> org.firstinspires.ftc.robotcore.external.Telemetry$Item addData(java.lang.String, org.firstinspires.ftc.robotcore.external.Func<T>);
+ abstract <T> org.firstinspires.ftc.robotcore.external.Telemetry$Item addData(java.lang.String, java.lang.String, org.firstinspires.ftc.robotcore.external.Func<T>);
+}
+interface org.firstinspires.ftc.robotcore.external.Telemetry$Line {
+ abstract org.firstinspires.ftc.robotcore.external.Telemetry$Item addData(java.lang.String, java.lang.String, java.lang.Object...);
+ abstract org.firstinspires.ftc.robotcore.external.Telemetry$Item addData(java.lang.String, java.lang.Object);
+ abstract <T> org.firstinspires.ftc.robotcore.external.Telemetry$Item addData(java.lang.String, org.firstinspires.ftc.robotcore.external.Func<T>);
+ abstract <T> org.firstinspires.ftc.robotcore.external.Telemetry$Item addData(java.lang.String, java.lang.String, org.firstinspires.ftc.robotcore.external.Func<T>);
+}
+final class org.firstinspires.ftc.robotcore.external.navigation.AngleUnit extends java.lang.Enum<org.firstinspires.ftc.robotcore.external.navigation.AngleUnit> {
+ static final org.firstinspires.ftc.robotcore.external.navigation.AngleUnit DEGREES;
+ static final org.firstinspires.ftc.robotcore.external.navigation.AngleUnit RADIANS;
+ final byte bVal;
+ static final float Pif = 3.1415927f;
+ static org.firstinspires.ftc.robotcore.external.navigation.AngleUnit[] values();
+ static org.firstinspires.ftc.robotcore.external.navigation.AngleUnit valueOf(java.lang.String);
+ double fromDegrees(double);
+ float fromDegrees(float);
+ double fromRadians(double);
+ float fromRadians(float);
+ double fromUnit(org.firstinspires.ftc.robotcore.external.navigation.AngleUnit, double);
+ float fromUnit(org.firstinspires.ftc.robotcore.external.navigation.AngleUnit, float);
+ double toDegrees(double);
+ float toDegrees(float);
+ double toRadians(double);
+ float toRadians(float);
+ double normalize(double);
+ float normalize(float);
+ static double normalizeDegrees(double);
+ static float normalizeDegrees(float);
+ static double normalizeRadians(double);
+ static float normalizeRadians(float);
+ org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit getUnnormalized();
+}
+class org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity {
+ org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit angleUnit;
+ float xRotationRate;
+ float yRotationRate;
+ float zRotationRate;
+ long acquisitionTime;
+ org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity();
+ org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity(org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit, float, float, float, long);
+ org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity(org.firstinspires.ftc.robotcore.external.navigation.AngleUnit, float, float, float, long);
+ org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity toAngleUnit(org.firstinspires.ftc.robotcore.external.navigation.AngleUnit);
+ java.lang.String toString();
+}
+class org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit extends java.lang.Enum<org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit> {
+ static final org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit AMPS;
+ static final org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit MILLIAMPS;
+ static org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit[] values();
+ static org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit valueOf(java.lang.String);
+ double toAmps(double);
+ double toMilliAmps(double);
+ double convert(double, org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit);
+}
+final class org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit extends java.lang.Enum<org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit> {
+ static final org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit METER;
+ static final org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit CM;
+ static final org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit MM;
+ static final org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit INCH;
+ final byte bVal;
+ static final double infinity = 1.7976931348623157E308d;
+ static final double mmPerInch = 25.4d;
+ static final double mPerInch = 0.0254d;
+ static org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit[] values();
+ static org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit valueOf(java.lang.String);
+ double fromMeters(double);
+ double fromInches(double);
+ double fromCm(double);
+ double fromMm(double);
+ double fromUnit(org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit, double);
+ double toMeters(double);
+ double toInches(double);
+ double toCm(double);
+ double toMm(double);
+ java.lang.String toString(double);
+ java.lang.String toString();
+}
+class org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles {
+ org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles(org.firstinspires.ftc.robotcore.external.navigation.AngleUnit, double, double, double, long);
+ double getYaw();
+ double getYaw(org.firstinspires.ftc.robotcore.external.navigation.AngleUnit);
+ double getPitch();
+ double getPitch(org.firstinspires.ftc.robotcore.external.navigation.AngleUnit);
+ double getRoll();
+ double getRoll(org.firstinspires.ftc.robotcore.external.navigation.AngleUnit);
+ long getAcquisitionTime();
+ java.lang.String toString();
+}
+abstract class com.qualcomm.hardware.rev.RevImuOrientationOnRobot implements com.qualcomm.robotcore.hardware.ImuOrientationOnRobot {
+ org.firstinspires.ftc.robotcore.external.navigation.Quaternion imuCoordinateSystemOrientationFromPerspectiveOfRobot();
+ org.firstinspires.ftc.robotcore.external.navigation.Quaternion imuRotationOffset();
+ org.firstinspires.ftc.robotcore.external.navigation.Quaternion angularVelocityTransform();
+}
+class com.qualcomm.hardware.rev.RevHubOrientationOnRobot extends com.qualcomm.hardware.rev.RevImuOrientationOnRobot {
+ com.qualcomm.hardware.rev.RevHubOrientationOnRobot(com.qualcomm.hardware.rev.RevHubOrientationOnRobot$LogoFacingDirection, com.qualcomm.hardware.rev.RevHubOrientationOnRobot$UsbFacingDirection);
+ com.qualcomm.hardware.rev.RevHubOrientationOnRobot(org.firstinspires.ftc.robotcore.external.navigation.Orientation);
+ com.qualcomm.hardware.rev.RevHubOrientationOnRobot(org.firstinspires.ftc.robotcore.external.navigation.Quaternion);
+ static org.firstinspires.ftc.robotcore.external.navigation.Orientation zyxOrientation(double, double, double);
+ static org.firstinspires.ftc.robotcore.external.navigation.Orientation xyzOrientation(double, double, double);
+ org.firstinspires.ftc.robotcore.external.navigation.Quaternion angularVelocityTransform();
+ org.firstinspires.ftc.robotcore.external.navigation.Quaternion imuRotationOffset();
+ org.firstinspires.ftc.robotcore.external.navigation.Quaternion imuCoordinateSystemOrientationFromPerspectiveOfRobot();
+}
+final class com.qualcomm.hardware.rev.RevHubOrientationOnRobot$LogoFacingDirection extends java.lang.Enum<com.qualcomm.hardware.rev.RevHubOrientationOnRobot$LogoFacingDirection> {
+ static final com.qualcomm.hardware.rev.RevHubOrientationOnRobot$LogoFacingDirection UP;
+ static final com.qualcomm.hardware.rev.RevHubOrientationOnRobot$LogoFacingDirection DOWN;
+ static final com.qualcomm.hardware.rev.RevHubOrientationOnRobot$LogoFacingDirection FORWARD;
+ static final com.qualcomm.hardware.rev.RevHubOrientationOnRobot$LogoFacingDirection BACKWARD;
+ static final com.qualcomm.hardware.rev.RevHubOrientationOnRobot$LogoFacingDirection LEFT;
+ static final com.qualcomm.hardware.rev.RevHubOrientationOnRobot$LogoFacingDirection RIGHT;
+ static com.qualcomm.hardware.rev.RevHubOrientationOnRobot$LogoFacingDirection[] values();
+ static com.qualcomm.hardware.rev.RevHubOrientationOnRobot$LogoFacingDirection valueOf(java.lang.String);
+}
+final class com.qualcomm.hardware.rev.RevHubOrientationOnRobot$UsbFacingDirection extends java.lang.Enum<com.qualcomm.hardware.rev.RevHubOrientationOnRobot$UsbFacingDirection> {
+ static final com.qualcomm.hardware.rev.RevHubOrientationOnRobot$UsbFacingDirection UP;
+ static final com.qualcomm.hardware.rev.RevHubOrientationOnRobot$UsbFacingDirection DOWN;
+ static final com.qualcomm.hardware.rev.RevHubOrientationOnRobot$UsbFacingDirection FORWARD;
+ static final com.qualcomm.hardware.rev.RevHubOrientationOnRobot$UsbFacingDirection BACKWARD;
+ static final com.qualcomm.hardware.rev.RevHubOrientationOnRobot$UsbFacingDirection LEFT;
+ static final com.qualcomm.hardware.rev.RevHubOrientationOnRobot$UsbFacingDirection RIGHT;
+ static com.qualcomm.hardware.rev.RevHubOrientationOnRobot$UsbFacingDirection[] values();
+ static com.qualcomm.hardware.rev.RevHubOrientationOnRobot$UsbFacingDirection valueOf(java.lang.String);
+}

@@ -11,6 +11,7 @@ import { matchClock } from './rules';
 import { buildEndgame } from './scenarios/endgame';
 import { buildFlower } from './scenarios/flower';
 import { buildGarden } from './scenarios/garden';
+import { Lab } from './scenarios/lab';
 import { buildRecorded, type RunFile } from './scenarios/recorded';
 import { buildTipRed } from './scenarios/tipRed';
 import { buildTour } from './scenarios/tour';
@@ -20,7 +21,8 @@ import { Highlights, type Mark } from './scene/highlight';
 import { Stage } from './scene/stage';
 import { pendingLines, scoreLines, type ScoreLine } from './scoring';
 import type { Scenario, SceneKey, ViewId } from './state';
-import { Ui } from './ui';
+import { Ui, type TimelineMark } from './ui';
+import { LabPanel, savedPlace } from './ui/lab';
 import type { Key } from './ui/i18n';
 import { CALLOUT } from './ui/scoreboard';
 
@@ -42,29 +44,32 @@ let ui: Ui | undefined;
 const root = document.getElementById('app')!;
 
 /** Every demo: worked out here, or the recording it plays if real code drives it. */
-const DEMOS: Record<Exclude<SceneKey, (typeof TAPES)[number]>, string | ((field: FieldData, robot: RobotData) => { scenario: Scenario })> = {
+const DEMOS: Record<Exclude<SceneKey, (typeof TAPES)[number] | 'lab'>, string | ((field: FieldData, robot: RobotData) => { scenario: Scenario })> = {
   tour: buildTour, demoTip: buildTipRed, demoFlower: buildFlower, demoGarden: buildGarden, demoEnd: buildEndgame,
   runGobilda: 'run-gobilda.json', runPark: 'run-park.json', runSide: 'run-side.json', runDuo: 'run-duo.json',
 };
 const GROUPS: [Key, SceneKey[]][] = [
   ['groupTour', ['tour']], ['groupScore', ['demoTip', 'demoFlower', 'demoGarden', 'demoEnd']], ['groupFoul', FOULS],
-  ['groupMatch', ['matchNew', 'matchStrong']], ['groupCode', ['runGobilda', 'runPark', 'runSide', 'runDuo']],
+  ['groupMatch', ['matchNew', 'matchStrong']], ['groupLab', ['lab']], ['groupCode', ['runGobilda', 'runPark', 'runSide', 'runDuo']],
 ];
 const scenes = GROUPS.flatMap(([, keys]) => keys);
 const isTape = (key: SceneKey): key is (typeof TAPES)[number] => (TAPES as readonly SceneKey[]).includes(key);
 
 async function start() {
   const [field, robot] = await Promise.all([fetchJson<FieldData>('field.json'), fetchJson<RobotData>('robot.json')]);
-  const wanted = location.hash.slice(1) as SceneKey, key = scenes.includes(wanted) ? wanted : 'tour', demo = isTape(key) ? null : DEMOS[key];
+  const wanted = location.hash.slice(1) as SceneKey, key = scenes.includes(wanted) ? wanted : 'tour', demo = isTape(key) || key === 'lab' ? null : DEMOS[key];
+  const lab = key === 'lab' ? new Lab(field, robot, savedPlace()) : null;
   let scenario: Scenario;
-  if (demo === null) scenario = buildTape(key, await fetchJson<Tape>(tapeFile(key as (typeof TAPES)[number])), field);
+  if (lab) scenario = lab.scenario;
+  else if (demo === null) scenario = buildTape(key, await fetchJson<Tape>(tapeFile(key as (typeof TAPES)[number])), field);
   else if (typeof demo === 'string') {
     const f = await fetchJson<RunFile>(demo);
     scenario = buildRecorded(field, robot, f.parts, key, f.summary).scenario;
   } else scenario = demo(field, robot).scenario;
   const lines = scoreLines(scenario.events);
   const clock = new Clock(scenario.duration);
-  const marks = lines.map((l) => ({ t: scenario.clipTime(l.t), alliance: l.alliance, clock: matchClock(l.t - 1e-6).left, label: l.category }));
+  const marksOf = (all: readonly ScoreLine[]): TimelineMark[] => all.map((l) => ({ t: scenario.clipTime(l.t), alliance: l.alliance, clock: matchClock(l.t - 1e-6).left, label: l.category }));
+  const marks = marksOf(lines);
   for (const q of scenario.placed ?? []) marks.push({ t: scenario.clipTime(q.t), alliance: teams[q.team]!.alliance, clock: matchClock(q.t - 1e-6).left, label: q.category });
   ui = new Ui(root, teams, scenario, clock, {
     selectView: (id) => selectView(id),
@@ -73,10 +78,23 @@ async function start() {
     selectDemo: (next) => { location.hash = next; void useNewVersion().then(() => location.reload()); },
     update: () => { void useNewVersion().then(() => location.reload()); },
   }, GROUPS, marks);
-  await run(ui, clock, field, robot, scenario, lines);
+  const panel = lab && new LabPanel(ui, lab, (phase) => {
+    // A new run is played from its start; after driving, the picture stays where the drive ended.
+    ui!.setLive(phase === 'init' || phase === 'live');
+    clock.pause();
+    clock.setDuration(lab.duration, lab.result?.kind === 'teleop' ? lab.duration : 0);
+    ui!.setMarks(phase === 'replay' ? marksOf(lab.lines) : []);
+    if (phase === 'replay' && lab.result?.kind === 'auto') clock.play();
+  });
+  await run(ui, clock, field, robot, scenario, () => lab?.lines ?? lines, (dt) => {
+    if (!lab || !panel) return 0;
+    lab.tick(dt, panel.pads(), 24);
+    if (lab.phase === 'init' || lab.phase === 'live') clock.setDuration(lab.duration, lab.duration);
+    return lab.version;
+  });
 }
 
-async function run(ui: Ui, clock: Clock, field: FieldData, robot: RobotData, scenario: Scenario, lines: ScoreLine[]) {
+async function run(ui: Ui, clock: Clock, field: FieldData, robot: RobotData, scenario: Scenario, linesNow: () => ScoreLine[], work: (dt: number) => number) {
   ui.setStatus('loading');
   const stage = new Stage(ui.canvas);
   const present = scenario.robots;
@@ -91,7 +109,7 @@ async function run(ui: Ui, clock: Clock, field: FieldData, robot: RobotData, sce
 
   const showScore = (t: number) => {
     const match = scenario.matchTime(t);
-    const settled = lines.filter((l) => l.t <= match);
+    const settled = linesNow().filter((l) => l.t <= match);
     const fresh = settled.filter((l) => t - scenario.clipTime(l.t) < CALLOUT);
     const pending = pendingLines(match, scenario.factsAt(match));
     const placed = (scenario.placed ?? []).filter((q) => q.t <= match && t - scenario.clipTime(q.t) < CALLOUT).slice(-1).filter(() => pending.length);
@@ -108,6 +126,7 @@ async function run(ui: Ui, clock: Clock, field: FieldData, robot: RobotData, sce
   };
 
   let state = scenario.stateAt(0);
+  let version = 0;
   let shown = NaN; // time of the state now in the scene
   let dirty = true;
   const invalidate = () => { dirty = true; };
@@ -145,8 +164,9 @@ async function run(ui: Ui, clock: Clock, field: FieldData, robot: RobotData, sce
   let frames = 0;
   const frame = (dt: number) => {
     clock.advance(dt);
-    const moved = clock.time !== shown;
+    const now = work(dt), moved = clock.time !== shown || now !== version;
     if (moved) {
+      version = now;
       shown = clock.time;
       state = scenario.stateAt(shown);
       robots.forEach((r, i) => r.apply(state.robots[i]!));

@@ -1,0 +1,44 @@
+ints 3 -3 -1 1 -2147483648 -67153019 2 -4 15 11 -6
+longs 3 1000000000000 1099511627776 705032704 9223372036854775807 2
+casts 3 -3 2147483647 0 -56 4464 B 97 b 0.1 0.10000000149011612
+doubles 1.0 100.0 1.0E7 1.23456789E7 0.001 1.0E-4 0.3333333333333333 0.30000000000000004 -0.0 Infinity NaN Infinity 4.9E-324
+floats 0.1 0.33333334 1.6777216E7 0.3 0.30000000149011613 1.0E10 3.0
+compound 8 -126 z -1 1.1 2
+steps 3 4 [4, 0, 3] 2
+a12c1.0truenull1.55x3z98
+math 3 -2 2 -2.0 2.0 2.0 4 3 -1.0 5.0 180.0 1.5707963267948966 1024.0 1.4142135623730951 3
+logic true true true big 1.0 a null
+eval a
+eval c
+short circuit
+eval d
+eval e
+true
+42|   42|42   |-0042|+42|1,234,567|ff|FF|1.01|   3.142|2.3     |+3|1.000000|0.3|0.4|1.234568e+04|x|     right|left  |true|q|%||1.0 DRIVE|DRIVE 1.0|0.100|0.3333333333333333
+enum SD2.5!!S DRIVE 1 DONE 3 false 1
+string switch
+falls through
+B 15
+Square#1=2.25 Round#2=3.141592653589793 basefield;square0.0field;basefield; 2 true false true 3.141592653589793 shape 1
+inner 13 13 13 0
+try 0,fone41,findex,f-1,f 413
+cast
+null
+format
+For input string: "1x"
+Unable to find a hardware device with name "nope" and type DcMotor
+loops 100 6
+calls 610 NaN 2.3333333333333335 intlongdoublecharObjectintObject x2
+list [0, 4, 9] 13 true 4 3
+map {a=1.5} null true
+arrays [9.0, 2.0] 0.0 3.5 22 3
+boxes true 254 5.0 false true c 127.0
+unbox
+toboR olleH 11oRobotHel64trueHELLO ROBOTHell0 R0b0tRobotx-2-867178148truefalse
+sb1c2.0true11
+clip 1.0 5 0.5 -90.0 3.141592653589793 DEGREES
+time 50 false false
+item : 1.0
+pair : 2.0 of 3
+bool : true
+state : DRIVE

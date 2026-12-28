@@ -54,13 +54,14 @@ export type CaptionKey = 'capStart' | 'capLaunch' | 'capEnough' | 'capTipped' | 
   | 'capRun' | 'capRunLaunch' | 'capRunDrive' | 'capRunEndLeave' | 'capRunEndNone' | 'capDuo' | 'capDuoSecond' | 'capDuoEnd' | 'capSide'
   | 'capNewStart' | 'capNewAuto' | 'capNewTeleop' | 'capNewMinute' | 'capNewEnd' | 'capStrongStart' | 'capStrongAuto' | 'capStrongTeleop' | 'capStrongMinute' | 'capStrongEnd'
   | 'capTransition' | 'capWhistle' | 'capRest'
+  | 'capLab' | 'capLabWorking' | 'capLabInit' | 'capLabLive' | 'capLabReplay' | 'capLabError'
   | 'capG402Start' | 'capG402Wrong' | 'capG402Right' | 'capG403Start' | 'capG403Wrong' | 'capG403Right' | 'capG407Start' | 'capG407Wrong' | 'capG407Fix' | 'capG407Right'
   | 'capG408Start' | 'capG408Wrong' | 'capG408Fix' | 'capG408Right' | 'capG409Start' | 'capG409Wrong' | 'capG409Next' | 'capG409Right' | 'capG410Start' | 'capG410Way' | 'capG410Wrong' | 'capG410Wait' | 'capG410Right'
   | 'capG421Start' | 'capG421Count' | 'capG421Wrong' | 'capG421Off' | 'capG421Right' | 'capG421End' | 'capG426Start' | 'capG426Wrong' | 'capG426Tip' | 'capG426Right';
 export type PinKey = 'red' | 'blue' | 'pinAudience' | 'pinFar' | 'hiveRed' | 'hiveBlue' | 'pinCellUp' | 'pinCellDown' | 'pollen' | 'nectarRed'
   | 'pinTop' | 'pinVolume' | 'pinBottom' | 'garden' | 'pinLoading' | 'pinArea' | 'pinStarter' | 'pinGeneric';
 export type RoleKey = 'roleHive' | 'roleHelp' | 'roleFlower';
-export type SceneKey = 'tour' | 'demoTip' | 'demoFlower' | 'demoGarden' | 'demoEnd' | 'runGobilda' | 'runPark' | 'runSide' | 'runDuo' | 'matchNew' | 'matchStrong'
+export type SceneKey = 'tour' | 'demoTip' | 'demoFlower' | 'demoGarden' | 'demoEnd' | 'runGobilda' | 'runPark' | 'runSide' | 'runDuo' | 'lab' | 'matchNew' | 'matchStrong'
   | 'foulG402' | 'foulG403' | 'foulG407' | 'foulG408' | 'foulG409' | 'foulG410' | 'foulG421' | 'foulG426';
 
 /** Camera views. 'guided' follows the scenario's own list. */

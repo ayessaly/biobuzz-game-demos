@@ -24,6 +24,15 @@ FIRST publishes no list of the most common fouls. These eight are our choice.
 - Robots never overlap each other, a wall, the HIVE frame or a FLOWER, 60 times per second.
 - No accidental foul: no NECTAR in a FLOWER early, no movement in the transition or after 0:00, no robot on the other side in AUTO.
 
+- "Your code": 233 small programs get the same yes or no, at the same lines, as from javac with the real SDK 12.0 jars. A long test program prints the same as on a real JVM. Three AUTO programs end within 2 cm of our Java simulator.
+
+## "Your code": assumed or simplified
+- Weight, grip, motor and launch numbers are the estimates of `autosim/params.json`. Nothing was measured on a real robot.
+- The intake takes any POLLEN that touches the middle 26 cm of the front, up to 4. The real corners were not tested.
+- One red robot alone on the field. No NECTAR from the drive team, no other robots, no referee.
+- `long` numbers above 2^53 are not exact. Rumble and lights of the gamepad do nothing.
+- Joysticks were tested as simulated input, not with a real one.
+
 ## Assumed or simplified
 - **Weight that tips a HIVE:** POLLEN 3 units, NECTAR 5, tip at 24. It fits all published tests; other values would too.
 - **How well the match robots play:** speed, misses and pauses are our choice (`src/config/skills.json`), not measured from real teams. Each match was picked out of 24 played ones because it shows the game well.

@@ -4,6 +4,7 @@ import { isLocalCopy, type Alliance } from '../data';
 import { SPEEDS, type Clock } from '../player/clock';
 import type { OfflineState } from '../offline';
 import type { Call, Scenario, SceneKey, ViewId } from '../state';
+import { button, el, ltr } from './dom';
 import { setRaw, setText, text, type Key, type Lang } from './i18n';
 import { clockText, manualName, Scoreboard } from './scoreboard';
 import './style.css';
@@ -38,20 +39,13 @@ const SIGNAL = {
   major: person('<path d="M32 38L20 26 40 5M32 38l12-12L24 5"/>'), count: person('<path d="M32 38L18 46M32 38l16-6"/>'),
 };
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  e.append(...children);
-  return e;
-}
-const button = (cls = '') => { const b = el('button', cls); b.type = 'button'; return b; };
-const ltr = (s: string) => { const b = el('bdi', '', s); b.dir = 'ltr'; return b; };
-
 export class Ui {
   readonly canvas = el('canvas');
   readonly stage = el('main', 'stage');
   readonly scoreboard: Scoreboard;
-  private lang: Lang = 'en';
+  readonly controls: HTMLElement;
+  lang: Lang = 'en';
+  private readonly langListeners: (() => void)[] = [];
   private readonly texts: [HTMLElement, Key][] = [];
   private readonly names: [HTMLElement, Key, string?][] = [];
   private readonly views = new Map<ViewId, HTMLButtonElement>();
@@ -68,6 +62,9 @@ export class Ui {
   private called = '';
   private readonly teams: readonly Team[];
   private readonly marks = el('div', 'marks');
+  private markList: readonly TimelineMark[] = [];
+  private live = false;
+  private readonly playerBox: HTMLElement;
   private readonly manual = el('span', 'manual');
   private readonly status = el('p', 'status');
   private readonly toast = el('div', 'toast');
@@ -160,7 +157,7 @@ export class Ui {
         screen.dir = 'ltr';
         this.hubTexts.push(screen);
         const whose = program.parts.length > 1 ? [el('b', `badge ${tm.alliance}`, ltr(tm.number)), ' '] : [t(el('b'), 'driverHub'), ' '];
-        corner.append(el('section', 'hub', el('p', '', ...whose, ltr(q.file)), screen));
+        corner.append(el('section', 'hub', el('p', '', ...whose, ...(q.file ? [ltr(q.file)] : [])), screen));
       }
       const s = program.summary;
       if (s) {
@@ -214,18 +211,14 @@ export class Ui {
       speeds.append(b);
       return b;
     });
-    for (const m of marks) {
-      const b = el('i', m.alliance);
-      b.style.left = `${(100 * m.t) / clock.duration}%`;
-      this.names.push([b, m.label, clockText(m.clock)]);
-      this.marks.append(b);
-    }
+    this.setMarks(marks);
     const line = el('div', 'line', this.range, this.marks);
     const player = name(el('section', 'player', restart, this.playBtn, line, this.time, speeds), 'player');
     player.dir = 'ltr';
+    this.playerBox = player;
 
     const keys = t(el('p', 'keys'), 'keys');
-    root.replaceChildren(header, this.scoreboard.root, this.stage, this.caption, el('div', 'controls', nav, player, keys));
+    root.replaceChildren(header, this.scoreboard.root, this.stage, this.caption, (this.controls = el('div', 'controls', nav, player, keys)));
 
     clock.onChange(() => this.showClock());
     window.addEventListener('keydown', (e) => this.onKey(e));
@@ -234,6 +227,24 @@ export class Ui {
     this.setLang(saved === 'ar' || saved === 'en' ? saved : 'en');
   }
 
+  /** Fill an element with a text, now and after every change of language. */
+  words<E extends HTMLElement>(e: E, key: Key): E { const old = this.texts.find(([x]) => x === e); if (old) old[1] = key; else this.texts.push([e, key]); setText(e, this.lang, key); return e; }
+  label<E extends HTMLElement>(e: E, key: Key): E { this.names.push([e, key]); e.setAttribute('aria-label', text(this.lang, key)); return e; }
+  onLang(f: () => void) { this.langListeners.push(f); }
+
+  /** Points on the timeline. */
+  setMarks(marks: readonly TimelineMark[]) {
+    this.marks.replaceChildren(...marks.map((m) => {
+      const b = el('i', m.alliance);
+      b.style.left = `${(100 * m.t) / this.clock.duration}%`;
+      b.setAttribute('aria-label', `${text(this.lang, m.label)} ${clockText(m.clock)}`);
+      return b;
+    }));
+    this.markList = marks;
+  }
+  /** While a person drives, the picture follows real time: the player and its keys rest. */
+  setLive(live: boolean) { this.live = live; if (live) this.toast.hidden = true; this.playerBox.inert = live; this.stage.parentElement?.classList.toggle('live', live); }
+
   setStatus(key: Key | null, detail = '') {
     this.status.hidden = key === null;
     if (key) { setText(this.status, this.lang, key); if (detail) this.status.append(' ', ltr(detail)); }
@@ -241,7 +252,7 @@ export class Ui {
 
   /** Tells people that the page is saved, or that a newer one waits. */
   showOffline(state: OfflineState) {
-    const say = (e: HTMLElement, key: Key) => { const old = this.texts.find(([x]) => x === e); if (old) old[1] = key; else this.texts.push([e, key]); setText(e, this.lang, key); return e; };
+    const say = (e: HTMLElement, key: Key) => this.words(e, key);
     say(this.offline, 'offlineReady');
     if (state === 'ready') return;
     const close = button();
@@ -253,7 +264,7 @@ export class Ui {
       parts.push(use);
     } else setTimeout(() => { if (close.isConnected) this.toast.hidden = true; }, 8000);
     this.toast.replaceChildren(...parts, say(close, 'close'));
-    this.toast.hidden = false;
+    this.toast.hidden = this.live; // not over the sticks
   }
 
   showView(id: ViewId) {
@@ -318,7 +329,9 @@ export class Ui {
     this.langBtn.textContent = text(lang, 'language');
     this.langBtn.lang = lang === 'en' ? 'ar' : 'en';
     try { localStorage.setItem('lang', lang); } catch { /* storage may be blocked */ }
+    this.setMarks(this.markList);
     this.showClock();
+    for (const f of this.langListeners) f();
   }
 
   private showClock() {
@@ -326,15 +339,16 @@ export class Ui {
     const mode = playing ? 'pause' : 'play';
     if (this.playBtn.dataset.mode !== mode) { this.playBtn.dataset.mode = mode; this.playBtn.innerHTML = ICON[mode]; }
     this.playBtn.setAttribute('aria-label', text(this.lang, mode));
+    if (this.range.max !== String(duration)) this.range.max = String(duration);
     this.range.value = String(time);
     this.range.style.setProperty('--done', `${(100 * time) / duration}%`);
-    this.range.setAttribute('aria-valuetext', `${time.toFixed(1)} / ${duration}`);
+    this.range.setAttribute('aria-valuetext', `${time.toFixed(1)} / ${duration.toFixed(1)}`);
     this.time.textContent = `${time.toFixed(1)} / ${duration.toFixed(1)}`;
     this.speedBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(SPEEDS[i] === speed)));
   }
 
   private onKey(e: KeyboardEvent) {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLSelectElement) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || this.live || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement) return;
     const on = e.target, c = this.clock;
     if (e.key === ' ') { if (on instanceof HTMLButtonElement) return; c.toggle(); }
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') c.seek(c.time + (e.key === 'ArrowLeft' ? -0.5 : 0.5));
