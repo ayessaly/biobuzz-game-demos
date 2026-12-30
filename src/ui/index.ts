@@ -23,6 +23,7 @@ const ICON = {
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>',
   restart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h3v15H5zM20 4.5v15L9 12z"/></svg>',
   download: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3h3v8.5H18l-6 6-6-6h4.5zM4 19h16v2.5H4z"/></svg>',
+  code: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 6 2.5 12l6.1 6 1.7-1.8L6 12l4.3-4.2zm6.8 0-1.7 1.8L18 12l-4.3 4.2 1.7 1.8 6.1-6z"/></svg>',
   robot: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v3h6v12H5V5h6zM8 9v3h3V9zm5 0v3h3V9zM3 19h18v2.5H3z" fill-rule="evenodd"/></svg>',
 };
 
@@ -126,6 +127,11 @@ export class Ui {
     };
     const robotPanel = dialog(robot, 'robotPage', t(el('p'), 'robotIntro'), el('ol', '', t(el('li'), 'robotStep1'), t(el('li'), 'robotStep2')), el('p', 'go', robotLink('tool primary', t(el('span'), 'robotOpen')), ltr(ROBOT_PAGE)), t(el('p', 'small'), 'robotNote'), ...(isLocalCopy ? [] : [t(this.offline, 'offlineNot')]));
     const aboutPanel = dialog(about, 'about', t(el('p'), 'about1'), t(el('p'), 'about2'), el('ul', '', t(el('li'), 'creditFirst'), t(el('li'), 'creditGobilda'), t(el('li'), 'creditRev')));
+    // The way to "Your code" from every page, not only from the list.
+    const code = name(el('a', 'tool primary', icon(ICON.code), t(el('span'), 'codeButton')), 'lab');
+    code.href = '#lab';
+    code.hidden = sceneKey === 'lab';
+    tools.prepend(code);
     tools.append(robot, this.langBtn);
     header.append(tools, robotPanel, aboutPanel);
     this.scoreboard = new Scoreboard(teams, present);

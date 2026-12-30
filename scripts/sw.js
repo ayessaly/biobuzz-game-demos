@@ -2,16 +2,34 @@
 // scripts/offline.mjs fills in the file list and a version made from the files' contents.
 const FILES = __FILES__;
 // Other sites on the same github.io address have their own caches: touch only names that start with ours.
-const OURS = 'biobuzz-demos-', CACHE = OURS + __VERSION__;
+const VERSION = __VERSION__, OURS = 'biobuzz-demos-', CACHE = OURS + VERSION;
 const scope = self.registration.scope;
 
 // All files or nothing: a half-saved site is never used.
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(scope + f, { cache: 'no-cache' }))))));
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys()
-  .then((names) => Promise.all(names.filter((n) => n.startsWith(OURS) && n !== CACHE).map((n) => caches.delete(n))))
-  .then(() => self.clients.claim())));
-// A newer version waits until the page asks for it, so one page never mixes two versions.
-self.addEventListener('message', (e) => { if (e.data === 'use-new-version') self.skipWaiting(); });
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(scope + f, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
+// A newer version takes over at once: people must not stay on an old copy without noticing.
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  const old = (await caches.keys()).filter((n) => n.startsWith(OURS) && n !== CACHE);
+  await Promise.all(old.map((n) => caches.delete(n)));
+  await self.clients.claim();
+  if (old.length) await Promise.all((await self.clients.matchAll({ type: 'window' })).map(renew));
+})()));
+
+/** Tells an open page. It answers and picks a good moment itself; pages from before 30 December 2026 do not answer and are loaded again. */
+async function renew(client) {
+  const answered = await new Promise((done) => {
+    const line = new MessageChannel();
+    line.port1.onmessage = () => done(true);
+    setTimeout(() => done(false), 1000);
+    client.postMessage('new-version', [line.port2]);
+  });
+  if (answered) return;
+  // Another query: with the same address and a #name the browser would only scroll.
+  const url = new URL(client.url);
+  url.searchParams.set('v', VERSION);
+  // Not awaited: the page's request is answered only after this worker is active, so waiting here would block both.
+  void client.navigate(url.href).catch(() => {});
+}
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);

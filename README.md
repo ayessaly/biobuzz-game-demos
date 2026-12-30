@@ -27,7 +27,7 @@ Unofficial 3D study tool for the FTC 2026-27 game. The demos play the same way e
 GitHub Pages serves the branch `gh-pages`, which holds only the contents of `dist/` after `npm run build`. All paths are relative, so any repository name works.
 
 ## Without internet
-On the first visit the browser saves the whole site (`scripts/sw.js`, file list written by `scripts/offline.mjs`). After that it opens from the saved copy. Every changed build gets a new version: the browser fetches it in the background when online, and the page offers "Update now" or switches at the next demo change.
+On the first visit the browser saves the whole site (`scripts/sw.js`, file list written by `scripts/offline.mjs`). After that it opens from the saved copy. Every changed build gets a new version. The browser fetches it at the next visit and it takes over at once: a page that was just opened loads again by itself, a page in use offers "Update now".
 
 ## Credits
 Unofficial, non-commercial study tool. Not made or endorsed by FIRST, goBILDA or REV Robotics. Field and game elements: FIRST. StarterBot: goBILDA. Control Hub, battery and switch: REV Robotics. The models are simplified copies and are not ours to license: see `LICENCES.md`. The Java programs in `autosim/opmodes` are drafts, tested only in the simulator.

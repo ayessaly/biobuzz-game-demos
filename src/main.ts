@@ -6,7 +6,7 @@ import { Clock } from './player/clock';
 import { createRobots } from './robots';
 import { buildTape, type Tape } from './match/tape';
 import { FOULS, tapeFile, TAPES } from './match/tapeList';
-import { keepOffline, useNewVersion } from './offline';
+import { keepOffline } from './offline';
 import { matchClock } from './rules';
 import { buildEndgame } from './scenarios/endgame';
 import { buildFlower } from './scenarios/flower';
@@ -74,9 +74,8 @@ async function start() {
   ui = new Ui(root, teams, scenario, clock, {
     selectView: (id) => selectView(id),
     // A fresh start is the simplest way to change everything at once; it also works in the one-file page.
-    // It is also a good moment to move to a newer version, if one is waiting.
-    selectDemo: (next) => { location.hash = next; void useNewVersion().then(() => location.reload()); },
-    update: () => { void useNewVersion().then(() => location.reload()); },
+    selectDemo: (next) => { location.hash = next; },
+    update: () => { location.reload(); },
   }, GROUPS, marks);
   const panel = lab && new LabPanel(ui, lab, (phase) => {
     // A new run is played from its start; after driving, the picture stays where the drive ended.
@@ -86,6 +85,8 @@ async function start() {
     ui!.setMarks(phase === 'replay' ? marksOf(lab.lines) : []);
     if (phase === 'replay' && lab.result?.kind === 'auto') clock.play();
   });
+  // Also when somebody opens a link to another demo, or goes back, in a tab where the page is already open.
+  window.addEventListener('hashchange', () => { const next = location.hash.slice(1); if (next !== key && (scenes as string[]).includes(next)) location.reload(); });
   await run(ui, clock, field, robot, scenario, () => lab?.lines ?? lines, (dt) => {
     if (!lab || !panel) return 0;
     lab.tick(dt, panel.pads(), 24);
