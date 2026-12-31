@@ -2,9 +2,10 @@
 import { alliances, EMPTY, MAX_TEAMS, newRow, ROUNDS, scoreOf, type Count, type Row } from '../match/practice';
 import { Sounds, type SoundId } from '../player/sounds';
 import { AUTO, MATCH_END, points, TELEOP_START } from '../rules';
+import { siteBar } from './bar';
 import { button, el, ltr } from './dom';
 import { setRaw, text, type Key, type Lang } from './i18n';
-import { clockText } from './scoreboard';
+import { clockText, manualName } from './scoreboard';
 import './style.css';
 
 const COUNTDOWN = 3, KEEP = 'practice', FIRST_ROWS = 4;
@@ -46,14 +47,14 @@ export class MatchPage {
   private readonly saveRound = el('select');
   private readonly copyBtn = button();
   private readonly copyText = el('textarea', 'pm-copy');
+  private readonly manual = el('span', 'manual');
   private readonly root = el('div', 'pm');
 
   constructor(root: HTMLElement) {
     const t = <E extends HTMLElement>(e: E, key: Key): E => { this.texts.push([e, key]); return e; };
-    const link = (key: Key, hash: string, cls = 'tool') => { const a = t(el('a', cls), key); a.href = hash; return a; };
     const langBtn = t(button('lang'), 'language');
     langBtn.addEventListener('click', () => this.setLang(this.lang === 'en' ? 'ar' : 'en'));
-    const header = el('header', 'bar', t(el('h1'), 'matchTitle'), t(el('p', 'note'), 'unofficial'), el('div', 'tools', link('pmDemos', '#tour'), link('codeButton', '#lab'), langBtn));
+    const { header, note } = siteBar('match', { t, name: (e, key) => this.name(e, key) }, langBtn, this.manual);
 
     // ---- clock ----
     this.digits.dir = 'ltr';
@@ -66,7 +67,7 @@ export class MatchPage {
     sound.addEventListener('change', () => { this.sounds.on = sound.checked; this.sounds.silence(); if (sound.checked && this.running) { this.sounds.wake(); this.sounds.plan(-this.time); } });
     big.addEventListener('click', () => { const on = this.root.classList.toggle('clock-only'); big.setAttribute('aria-pressed', String(on)); });
     const listen = el('details', 'pm-sounds', t(el('summary'), 'pmSounds'), el('div', 'pm-row', ...SOUNDS.map(([id, key]) => { const b = t(button(), key); b.addEventListener('click', () => { this.sounds.wake(); if (!this.running) this.sounds.silence(); this.sounds.play(id); }); return b; })), t(el('p', 'small'), 'pmSoundsNote'));
-    const clock = el('section', 'pm-clock', this.face, el('div', 'pm-row', this.startBtn, this.stopBtn, this.resetBtn, big, el('label', 'pm-check', sound, t(el('span'), 'pmSound'))), listen);
+    const clock = el('section', 'pm-clock', t(el('h2'), 'matchTitle'), this.face, el('div', 'pm-row', this.startBtn, this.stopBtn, this.resetBtn, big, el('label', 'pm-check', sound, t(el('span'), 'pmSound'))), listen);
 
     // ---- counter ----
     const number = (key: 'autoIn' | 'teleIn' | 'garden', label: Key) => {
@@ -118,9 +119,11 @@ export class MatchPage {
     });
     this.copyText.readOnly = true; this.copyText.hidden = true; this.copyText.dir = 'auto';
     const board = el('section', 'pm-board', t(el('h2'), 'pmBoard'), this.table, this.sums, t(el('p', 'small'), 'pmAllyHint'), el('div', 'pm-row', add, this.copyBtn, print, wipe), this.copyText, t(el('p', 'small'), 'pmStored'));
-    const sim = link('pmSim', '#labmatch', 'pm-sim');
+    const sim = t(el('a', 'pm-sim'), 'pmSim');
+    sim.href = '#labmatch';
 
-    this.root.append(clock, el('div', 'pm-cols', counter, board), sim);
+    // Clock and counter side by side: both are needed while a match runs.
+    this.root.append(el('div', 'pm-cols', clock, counter), board, sim, el('footer', 'foot', note));
     root.classList.add('match-page');
     root.replaceChildren(header, this.root, sheet());
 
@@ -245,7 +248,8 @@ export class MatchPage {
     document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     try { localStorage.setItem('lang', lang); } catch { /* storage may be blocked */ }
     for (const [e, k] of this.texts) setRaw(e, lang, text(lang, k));
-    for (const [e, k] of this.names) e.setAttribute('aria-label', text(lang, k));
+    for (const [e, k] of this.names) { e.setAttribute('aria-label', text(lang, k)); if (e.classList.contains('tool')) e.title = text(lang, k); }
+    setRaw(this.manual, lang, manualName(lang));
     this.shown = '';
     this.drawTable(); this.show();
   }

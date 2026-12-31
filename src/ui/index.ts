@@ -1,9 +1,10 @@
 /** HTML around the 3D picture. Knows the clock and the list of views, nothing about three.js. */
 import type { Team } from '../config/teams';
-import { isLocalCopy, type Alliance } from '../data';
+import type { Alliance } from '../data';
 import { SPEEDS, type Clock } from '../player/clock';
 import type { OfflineState } from '../offline';
 import type { Call, Scenario, SceneKey, ViewId } from '../state';
+import { siteBar } from './bar';
 import { button, el, ltr } from './dom';
 import { setRaw, setText, text, type Key, type Lang } from './i18n';
 import { clockText, manualName, Scoreboard } from './scoreboard';
@@ -16,24 +17,13 @@ export interface TimelineMark { t: number; alliance: Alliance; clock: number; la
 const VIEW_NAME: Record<string, Key> = {
   hives: 'hives', 'hive:red': 'hiveRed', 'hive:blue': 'hiveBlue', 'garden:red': 'gardenRed', 'garden:blue': 'gardenBlue', 'loading:red': 'loadingRed', 'loading:blue': 'loadingBlue',
 };
-/** Names in the list of demos; two pages share their address with a word of the scoreboard. */
-const sceneName = (key: SceneKey): Key => (key === 'referee' ? 'refTitle' : key === 'match' ? 'matchTitle' : key);
 const viewName = (id: ViewId): Key => (id.startsWith('flower:') ? 'flower' : VIEW_NAME[id]!);
 
 const ICON = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>',
   restart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h3v15H5zM20 4.5v15L9 12z"/></svg>',
-  download: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3h3v8.5H18l-6 6-6-6h4.5zM4 19h16v2.5H4z"/></svg>',
-  code: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 6 2.5 12l6.1 6 1.7-1.8L6 12l4.3-4.2zm6.8 0-1.7 1.8L18 12l-4.3 4.2 1.7 1.8 6.1-6z"/></svg>',
-  timer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 1.5h6v2.3H9zM12 5a8.6 8.6 0 1 0 0 17.2A8.6 8.6 0 0 0 12 5zm0 2.4a6.2 6.2 0 1 1 0 12.4 6.2 6.2 0 0 1 0-12.4zm-1.1 2v5h4.6v-2.1h-2.4V9.400z" fill-rule="evenodd"/></svg>',
-  robot: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v3h6v12H5V5h6zM8 9v3h3V9zm5 0v3h3V9zM3 19h18v2.5H3z" fill-rule="evenodd"/></svg>',
 };
-
-/** One file with the whole site, made by scripts/single.mjs next to index.html. */
-const DOWNLOAD = 'BIOBUZZ-all-demos.html';
-/** The Control Hub's own web page, reachable only on the robot's Wi-Fi. SDK 12.0: port 8080, no CORS headers, so a page can open it but not talk to it. */
-const ROBOT_PAGE = 'http://192.168.43.1:8080/';
 
 /** A referee: flag pointed for a warning, waved for a foul, arms crossed overhead for a MAJOR, arm counting for a pin. */
 const person = (arms: string) => `<svg viewBox="0 0 64 72" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 34v20M32 54l-8 14M32 54l8 14"/>${arms}</g><circle cx="32" cy="22" r="7" fill="currentColor"/></svg>`;
@@ -59,9 +49,10 @@ export class Ui {
   private readonly caption = el('p', 'caption');
   private captionKey: Key | null = null;
   private readonly hubTexts: HTMLElement[] = [];
-  private readonly demos = el('select', 'clip');
-  private readonly options: [HTMLOptionElement, SceneKey][] = [];
-  private readonly groups: [HTMLOptGroupElement, Key][];
+  /** The demos twice: a list beside the picture, or a menu where there is no room for it. */
+  private readonly menu = el('select', 'menu');
+  private readonly options: [HTMLOptionElement, Key][] = [];
+  private readonly groups: [HTMLOptGroupElement, Key][] = [];
   private readonly call = el('section', 'call');
   private readonly slow = el('p', 'slow');
   private called = '';
@@ -73,14 +64,14 @@ export class Ui {
   private readonly manual = el('span', 'manual');
   private readonly status = el('p', 'status');
   private readonly toast = el('div', 'toast');
-  private readonly offline = el('p', 'small');
+  private readonly offline: HTMLElement;
   private readonly time = el('span', 'time');
   private readonly range = el('input');
   private readonly playBtn = button('icon primary');
   private readonly speedBtns: HTMLButtonElement[];
   private readonly langBtn = button('lang');
 
-  constructor(root: HTMLElement, teams: readonly Team[], scenario: Scenario, private readonly clock: Clock, private readonly actions: UiActions, groups: readonly [Key, readonly SceneKey[]][], marks: readonly TimelineMark[]) {
+  constructor(root: HTMLElement, teams: readonly Team[], scenario: Scenario, private readonly clock: Clock, private readonly actions: UiActions, groups: readonly [Key, readonly Exclude<SceneKey, 'lab' | 'referee' | 'match'>[]][], marks: readonly TimelineMark[]) {
     this.teams = teams;
     const { robots: present, labelKey: sceneKey, program } = scenario;
     const t = <E extends HTMLElement>(e: E, key: Key): E => { this.texts.push([e, key]); return e; };
@@ -88,58 +79,9 @@ export class Ui {
 
     // header
     this.langBtn.addEventListener('click', () => this.setLang(this.lang === 'en' ? 'ar' : 'en'));
-    const about = t(button('about'), 'unofficial');
-    about.setAttribute('aria-haspopup', 'dialog');
-    const header = el('header', 'bar', t(el('h1'), 'title'), el('p', 'note', about, ' · ', this.manual));
-    const icon = (svg: string) => { const i = el('i'); i.innerHTML = svg; return i; };
-    const tools = el('div', 'tools');
-    if (!isLocalCopy) {
-      const save = name(el('a', 'tool', icon(ICON.download), t(el('span'), 'download')), 'downloadHint');
-      save.href = DOWNLOAD;
-      save.download = DOWNLOAD;
-      // Browsers download from the network, not from the saved copy. Once the site is saved, hand the file over ourselves: works without internet.
-      save.addEventListener('click', (e) => {
-        if (!navigator.serviceWorker?.controller || save.href.startsWith('blob:')) return;
-        e.preventDefault();
-        void fetch(DOWNLOAD).then((r) => r.blob()).then((b) => {
-          save.href = URL.createObjectURL(b);
-          save.click();
-          const used = save.href;
-          save.href = DOWNLOAD;
-          setTimeout(() => URL.revokeObjectURL(used), 60_000);
-        });
-      });
-      tools.append(save);
-    }
-    const robotLink = (cls: string, ...content: Node[]) => {
-      const a = el('a', cls, ...content);
-      a.href = ROBOT_PAGE;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      return a;
-    };
-    // One press opens the robot's page. The help stays behind in this tab, for when that page does not load.
-    const robot = name(robotLink('tool', icon(ICON.robot), t(el('span'), 'robotPage')), 'robotHint');
-    const dialog = (opener: HTMLElement, title: Key, ...content: HTMLElement[]) => {
-      const close = t(button(), 'close');
-      const d = name(el('dialog', 'panel', t(el('h2'), title), ...content, close), title);
-      opener.addEventListener('click', () => d.showModal());
-      close.addEventListener('click', () => d.close());
-      d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-      d.addEventListener('keydown', (e) => e.stopPropagation());
-      return d;
-    };
-    const robotPanel = dialog(robot, 'robotPage', t(el('p'), 'robotIntro'), el('ol', '', t(el('li'), 'robotStep1'), t(el('li'), 'robotStep2')), el('p', 'go', robotLink('tool primary', t(el('span'), 'robotOpen')), ltr(ROBOT_PAGE)), t(el('p', 'small'), 'robotNote'), ...(isLocalCopy ? [] : [t(this.offline, 'offlineNot')]));
-    const aboutPanel = dialog(about, 'about', t(el('p'), 'about1'), t(el('p'), 'about2'), el('ul', '', t(el('li'), 'creditFirst'), t(el('li'), 'creditGobilda'), t(el('li'), 'creditRev')));
-    // The way to "Your code" from every page, not only from the list.
-    const code = name(el('a', 'tool primary', icon(ICON.code), t(el('span'), 'codeButton')), 'lab');
-    code.href = '#lab';
-    code.hidden = sceneKey === 'lab';
-    const match = name(el('a', 'tool', icon(ICON.timer), t(el('span'), 'matchTitle')), 'matchTitle');
-    match.href = '#match';
-    tools.prepend(code, match);
-    tools.append(robot, this.langBtn);
-    header.append(tools, robotPanel, aboutPanel);
+    const page = sceneKey === 'lab' || sceneKey === 'referee' ? sceneKey : 'demos';
+    const { header, note, offline } = siteBar(page, { t, name }, this.langBtn, this.manual);
+    this.offline = offline;
     this.scoreboard = new Scoreboard(teams, present);
 
     // 3D
@@ -151,16 +93,26 @@ export class Ui {
     this.status.setAttribute('role', 'status');
     const ball = (kind: string, key: Key) => el('li', kind, t(el('span'), key));
     const legend = el('ul', 'legend', ball('pollen', 'pollen'), ball('nectar_red', 'nectarRed'), ball('nectar_blue', 'nectarBlue'));
-    this.groups = groups.map(([label, keys]) => {
-      const g = el('optgroup');
-      for (const key of keys) { const o = el('option'); o.value = key; o.selected = key === sceneKey; this.options.push([o, key]); g.append(o); }
-      this.demos.append(g);
-      return [g, label];
-    });
-    this.demos.addEventListener('change', () => this.actions.selectDemo(this.demos.value as SceneKey));
-    name(this.demos, 'chooseDemo');
-    const corner = el('div', 'corner', this.demos, legend);
-    if (scenario.kinds?.includes('generic')) corner.append(t(el('p', 'invented'), 'invented'));
+    const list = name(el('nav', 'list'), 'chooseDemo');
+    for (const [label, keys] of groups) {
+      const g = el('optgroup'), ul = el('ul');
+      for (const key of keys) {
+        const o = el('option'), a = t(el('a'), key);
+        o.value = key; o.selected = key === sceneKey;
+        a.href = `#${key}`;
+        if (o.selected) a.setAttribute('aria-current', 'page');
+        this.options.push([o, key]);
+        g.append(o);
+        ul.append(el('li', '', a));
+      }
+      this.menu.append(g);
+      this.groups.push([g, label]);
+      list.append(t(el('h2'), label), ul);
+    }
+    this.menu.addEventListener('change', () => this.actions.selectDemo(this.menu.value as SceneKey));
+    name(this.menu, 'chooseDemo');
+    const card = el('div', 'key-card', legend), corner = el('div', 'corner', card);
+    if (scenario.kinds?.includes('generic')) card.append(t(el('p', 'invented'), 'invented'));
     if (scenario.note) corner.append(t(el('p', 'assumed'), scenario.note));
     this.stage.append(this.canvas, ...this.labels, ...this.pins, corner, this.scoreboard.callouts);
     if (program) {
@@ -186,7 +138,10 @@ export class Ui {
     this.stage.append(this.status, this.toast);
 
     // cameras
-    const nav = name(el('nav', 'views'), 'views');
+    const views = t(el('span', 'views-name'), 'views');
+    views.setAttribute('aria-hidden', 'true');
+    const nav = name(el('div', 'views', views), 'views');
+    nav.setAttribute('role', 'group');
     const add = (id: ViewId, b: HTMLButtonElement) => {
       b.addEventListener('click', () => this.actions.selectView(id));
       b.setAttribute('aria-keyshortcuts', String(this.views.size + 1));
@@ -231,8 +186,11 @@ export class Ui {
     player.dir = 'ltr';
     this.playerBox = player;
 
-    const keys = t(el('p', 'keys'), 'keys');
-    root.replaceChildren(header, this.scoreboard.root, this.stage, this.caption, (this.controls = el('div', 'controls', nav, player, keys)));
+    const foot = el('footer', 'foot', t(el('p', 'keys'), 'keys'), note);
+    root.classList.add(`page-${page}`);
+    root.replaceChildren(header, ...(page === 'demos' ? [el('div', 'demos', this.menu, list)] : []), this.scoreboard.root, this.stage, this.caption, (this.controls = el('div', 'controls', player, nav)), foot);
+    const here = list.querySelector<HTMLElement>('[aria-current]');
+    if (here) list.scrollTop = here.offsetTop - list.clientHeight / 2;
 
     clock.onChange(() => this.showClock());
     window.addEventListener('keydown', (e) => this.onKey(e));
@@ -337,7 +295,7 @@ export class Ui {
       e.setAttribute('aria-label', s ? `${text(lang, k)} ${s}` : text(lang, k));
       if (e.classList.contains('tool')) e.title = text(lang, k);
     }
-    for (const [o, k] of this.options) o.textContent = text(lang, sceneName(k));
+    for (const [o, k] of this.options) o.textContent = text(lang, k);
     for (const [g, k] of this.groups) g.label = text(lang, k);
     this.scoreboard.setLang(lang);
     this.called = '';

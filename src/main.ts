@@ -51,11 +51,12 @@ const DEMOS: Record<Exclude<SceneKey, (typeof TAPES)[number] | 'lab' | 'referee'
   tour: buildTour, demoTip: buildTipRed, demoFlower: buildFlower, demoGarden: buildGarden, demoEnd: buildEndgame,
   runGobilda: 'run-gobilda.json', runPark: 'run-park.json', runSide: 'run-side.json', runDuo: 'run-duo.json',
 };
-const GROUPS: [Key, SceneKey[]][] = [
-  ['groupTour', ['tour']], ['groupScore', ['demoTip', 'demoFlower', 'demoGarden', 'demoEnd']], ['groupFoul', ['referee', ...FOULS]],
-  ['groupMatch', ['match', 'matchNew', 'matchStrong']], ['groupLab', ['lab']], ['groupCode', ['runGobilda', 'runPark', 'runSide', 'runDuo', ...CODES]],
+/** The list of demos. "Your code", "Practice match" and "You are the referee" are pages of their own, in the bar at the top. */
+const GROUPS: [Key, Exclude<SceneKey, 'lab' | 'referee' | 'match'>[]][] = [
+  ['groupTour', ['tour']], ['groupScore', ['demoTip', 'demoFlower', 'demoGarden', 'demoEnd']], ['groupFoul', [...FOULS]],
+  ['groupMatch', ['matchNew', 'matchStrong']], ['groupCode', ['runGobilda', 'runPark', 'runSide', 'runDuo', ...CODES]],
 ];
-const scenes = GROUPS.flatMap(([, keys]) => keys);
+const scenes: SceneKey[] = ['lab', 'referee', 'match', ...GROUPS.flatMap(([, keys]) => keys)];
 const isTape = (key: SceneKey): key is (typeof TAPES)[number] => (TAPES as readonly SceneKey[]).includes(key);
 
 /** The page behind an address. Two pages have more than one: `#referee-3` is the third call, `#labmatch` is "Your code" with the practice match open. */

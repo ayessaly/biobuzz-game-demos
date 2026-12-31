@@ -16,6 +16,8 @@ Unofficial 3D study tool for the FTC 2026-27 game. The demos play the same way e
 - `src/match`: the game engine for four robots, the two matches, the penalty cases, and the files the page plays (`tape.ts`).
 - `src/physics`: balls, HIVES, TIPS. `src/collision`: flat box checks.
 - `src/scene`, `src/robots`, `src/cameras`, `src/ui`: picture, page and languages.
+- `src/ui/bar.ts`: the bar at the top, the same on every page: Game demos, Your code, Practice match, You are the referee. Slides use these names. The other demos are in the list beside the picture (a menu above it on a narrow screen).
+- `src/ui/style.css`: one set of colours and controls at the top of the file. Red and blue are only for the alliances, honey marks where you are, dark ink is for what you press.
 - `src/config`: team numbers, robots, how well the match robots play. Our assumptions are here, each marked as one.
 - `src/java`: Java for the browser. Reads one or more pasted files, checks them like javac (Java 8) and turns them into JavaScript. Names and types come from `sdk.txt`, `sdkNames.txt` (written by `scripts/sdkstub.mjs` from the jars of FTC SDK 12.0) and `jdk.txt` (by hand). No lambdas, no threads, no extra libraries.
 - `src/sim`: the robot of `autosim` again in TypeScript, the SDK classes it answers to, picking up and launching balls, and one run of a program (`session.ts`).
