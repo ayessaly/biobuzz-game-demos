@@ -194,7 +194,7 @@ h1 { font-size: 1.0625rem; line-height: 1.2; font-weight: 700; }
 
 /* ---- under the picture ---- */
 .caption { align-content: center; min-height: calc(2.7em + 12px); /* two lines: the picture must not jump */ padding: 6px var(--gutter); background: var(--ink); color: #fff; font-size: 1.0625rem; line-height: 1.35; text-align: center; text-wrap: balance; }
-.controls { display: grid; gap: 6px; padding: 8px var(--gutter) 4px; }
+.controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px var(--gutter) 4px; }
 .player { display: flex; align-items: center; gap: 8px; }
 .icon { display: grid; place-items: center; flex: none; width: var(--control); padding: 0; border-radius: 50%; }
 .icon:not(.primary) { border-color: transparent; }
@@ -385,7 +385,10 @@ h1 { font-size: 1.0625rem; line-height: 1.2; font-weight: 700; }
   .runbar select { flex: 1 1 0; }
   .scoreboard { grid-template-columns: minmax(20rem, 25rem) minmax(0, 1fr); column-gap: 14px; }
   .cat { font-size: 0.6875rem; white-space: normal; line-height: 1.15; }
+  .clock { min-width: 5rem; }
+  .total { font-size: 1.875rem; }
 }
+@media (min-width: 1101px) and (max-width: 1300px) { .page-demos .cat { font-size: 0.6875rem; white-space: normal; line-height: 1.15; } }
 @media (min-width: 1101px) and (max-width: 1440px) {
   .page-demos .scoreboard { grid-template-columns: minmax(24rem, 27rem) minmax(0, 1fr); }
 }
