@@ -151,8 +151,9 @@ h1 { font-size: 1.0625rem; line-height: 1.2; font-weight: 700; }
 .badge { padding: 0 6px; border-radius: 4px; color: #fff; }
 .badge.red { background: var(--red); }
 .badge.blue { background: var(--blue); }
-.repeats { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 6px 12px; border-radius: var(--round); background: rgb(255 255 255 / 0.92); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
-.repeats b { flex-basis: 100%; }
+.repeats { padding: 6px 12px; border-radius: var(--round); background: rgb(255 255 255 / 0.92); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.repeats b { display: block; }
+.repeats span:not(:last-child, span span) { margin-inline-end: 12px; }
 .callouts { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; list-style: none; padding: 0; display: grid; gap: 6px; pointer-events: none; }
 .callouts li { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: center; padding: 7px 14px; border-radius: var(--round); color: #fff; }
 .callouts .red { background: var(--red); }
@@ -386,14 +387,31 @@ h1 { font-size: 1.0625rem; line-height: 1.2; font-weight: 700; }
   .scoreboard { grid-template-columns: minmax(20rem, 25rem) minmax(0, 1fr); column-gap: 14px; }
   .cat { font-size: 0.6875rem; white-space: normal; line-height: 1.15; }
   .clock { min-width: 5rem; }
-  .total { font-size: 1.875rem; }
+  .block { padding-inline: 10px; column-gap: 6px; }
+  .numbers { font-size: 0.75rem; }
+  .total { font-size: 1.75rem; }
 }
-@media (min-width: 1101px) and (max-width: 1300px) { .page-demos .cat { font-size: 0.6875rem; white-space: normal; line-height: 1.15; } }
 @media (min-width: 1101px) and (max-width: 1440px) {
-  .page-demos .scoreboard { grid-template-columns: minmax(24rem, 27rem) minmax(0, 1fr); }
+  .page-demos .scoreboard { grid-template-columns: 29rem minmax(0, 1fr); column-gap: 16px; }
+  .page-demos .total { font-size: 1.875rem; }
+}
+@media (min-width: 1101px) and (max-width: 1300px) {
+  .page-demos .scoreboard { grid-template-columns: 26rem minmax(0, 1fr); column-gap: 12px; }
+  .page-demos .total { font-size: 1.75rem; }
+  .page-demos .numbers { gap: 4px; font-size: 0.6875rem; }
+  .page-demos .block { padding-inline: 10px; column-gap: 6px; }
+  .page-demos .cat { font-size: 0.6875rem; white-space: normal; line-height: 1.15; }
+  .page-lab .scoreboard { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .page-lab .main { width: min(100%, 30rem); justify-self: center; }
+}
+@media (min-width: 1301px) and (max-width: 1600px) {
+  .page-lab .scoreboard { grid-template-columns: 25rem minmax(0, 1fr); column-gap: 14px; }
+  .page-lab .clock { min-width: 5rem; }
+  .page-lab .block { padding-inline: 10px; column-gap: 6px; }
+  .page-lab .numbers { gap: 4px; font-size: 0.6875rem; }
+  .page-lab .total { font-size: 1.75rem; }
 }
 @media (min-width: 1101px) and (max-width: 1600px) {
-  .page-lab .scoreboard { grid-template-columns: minmax(20rem, 23rem) minmax(0, 1fr); column-gap: 14px; }
   .page-lab .cat { font-size: 0.6875rem; white-space: normal; line-height: 1.15; }
   .page-lab .keys { display: none; }
 }
@@ -419,7 +437,7 @@ h1 { font-size: 1.0625rem; line-height: 1.2; font-weight: 700; }
   .block { padding: 4px 8px; column-gap: 4px; }
   .side { font-size: 0.875rem; }
   .numbers { gap: 6px; font-size: 0.75rem; }
-  .total { font-size: 1.75rem; }
+  .total { font-size: 1.625rem; }
   .plus { padding: 0 3px; font-size: 0.75rem; }
   .clock { min-width: 4.6rem; padding: 0 4px; }
   .timer { font-size: 1.375rem; }
@@ -489,7 +507,8 @@ h1 { font-size: 1.0625rem; line-height: 1.2; font-weight: 700; }
   .pm .big { flex: 1; }
 }
 
-@media (max-width: 430px) { .pages { gap: 6px; } .pages a { font-size: 0.75rem; letter-spacing: -0.01em; } }
+@media (max-width: 375px) { h1 { font-size: 0.8125rem; } .pages a { font-size: 0.6875rem !important; } .brand { gap: 5px; } .lang { padding: 0 6px; } }
+@media (max-width: 430px) { .numbers { gap: 4px; font-size: 0.6875rem; letter-spacing: -0.02em; } .total { font-size: 1.375rem; } .block { padding-inline: 6px; } .clock { min-width: 0; } .pages { gap: 6px; } .pages a { font-size: 0.75rem; letter-spacing: -0.01em; } }
 
 /* phones held sideways: controls beside the picture */
 @media (max-height: 520px) and (min-width: 560px) {
