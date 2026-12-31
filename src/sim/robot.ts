@@ -219,4 +219,6 @@ export class Robot {
   }
   /** All power off. */
   cut() { for (const m of [this.left, this.right, this.intake, this.launcher, this.windmill, this.leftCorner, this.rightCorner]) m.cut(); }
+  /** Ready for the next program. */
+  renew() { for (const m of [this.left, this.right, this.intake, this.launcher, this.windmill, this.leftCorner, this.rightCorner]) m.renew(); }
 }

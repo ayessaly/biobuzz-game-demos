@@ -6,6 +6,7 @@ Unofficial 3D study tool for the FTC 2026-27 game. The demos play the same way e
     npm run dev       # local server
     npm test
     npm run tapes     # play the matches and penalty demos again and save them (after changing src/match, skills.json or the physics)
+    npm run codes     # run StarterBotRoute and StarterBotPartner together again and save "Real code 5" and "Real code 6" (after changing one of the two programs or src/sim)
     npm run autosim   # run the real Java programs in autosim/opmodes, 200 times each (needs a JDK; about 2 minutes)
     npm run build     # dist/ is the site; dist/BIOBUZZ-all-demos.html is the same page as one file that opens with a double click
 
@@ -19,9 +20,15 @@ Unofficial 3D study tool for the FTC 2026-27 game. The demos play the same way e
 - `src/java`: Java for the browser. Reads one or more pasted files, checks them like javac (Java 8) and turns them into JavaScript. Names and types come from `sdk.txt`, `sdkNames.txt` (written by `scripts/sdkstub.mjs` from the jars of FTC SDK 12.0) and `jdk.txt` (by hand). No lambdas, no threads, no extra libraries.
 - `src/sim`: the robot of `autosim` again in TypeScript, the SDK classes it answers to, picking up and launching balls, and one run of a program (`session.ts`).
 - `src/scenarios/lab.ts`, `src/ui/lab.ts`, `src/player/gamepad.ts`: "Your code", its panel, and reading or learning a gamepad.
-- `src/examples`: programs offered in the page; `lessons/` holds copies of the class files of Lessons 6 to 9. The goBILDA files carry goBILDA's MIT licence and must keep it.
+- `src/examples`: programs offered in the page; `lessons/` holds copies of the class files of Lessons 6 to 10. The goBILDA files carry goBILDA's MIT licence and must keep it.
 - `autosim`: stand-in for the FTC SDK, robot simulation, programs. Results in `autosim/REPORT.md`.
+- `src/match/practice.ts`, `src/ui/match.ts`, `src/player/sounds.ts`: "Practice match", a clock and score sheet for a match with real robots.
+- `src/scenarios/referee.ts`, `src/ui/referee.ts`: "You are the referee", the penalty demos without their names.
+- `src/match/codes.ts`, `src/sim/mate.ts`: two real programs as one alliance. Each one is run against a recording of the other.
 - Add `?debug` to stop the loop and drive `window.viewer` by hand (used for screenshots).
+
+## Addresses
+Slides link to these, so keep them: `#match` (clock, counter, scoreboard, print sheet), `#lab` (Your code), `#labmatch` (Your code with the practice match open), `#referee` and `#referee-1` to `#referee-12` (one call each; add new calls only at the end of `REF_CASES`), `#codeRoute` and `#codeTwoTips` (Real code 5 and 6).
 
 ## Publishing
 GitHub Pages serves the branch `gh-pages`, which holds only the contents of `dist/` after `npm run build`. All paths are relative, so any repository name works.

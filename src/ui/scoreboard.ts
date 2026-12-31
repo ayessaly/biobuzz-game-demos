@@ -36,6 +36,7 @@ export class Scoreboard {
   private readonly plus = {} as Record<Alliance, HTMLElement>;
   private readonly heads: [HTMLElement, Key][] = [];
   private readonly absent: HTMLElement[] = [];
+  private readonly numbers = new Map<number, HTMLElement>();
   private readonly cells: Record<Alliance, HTMLElement>[] = [];
   private lang: Lang = 'en';
   private last: Moment | null = null;
@@ -45,8 +46,10 @@ export class Scoreboard {
     const block = (a: Alliance) => {
       const list = el('span', 'numbers', ...teams.flatMap((t, i) => {
         if (t.alliance !== a) return [];
-        const n = el('span', 'number', ltr(t.number));
-        if (!present.includes(i)) { n.classList.add('absent'); const why = el('small'); this.absent.push(why); n.append(why); }
+        const n = el('span', 'number', ltr(t.number)), why = el('small');
+        this.absent.push(why); n.append(why);
+        this.numbers.set(i, n);
+        this.setPresent(i, present.includes(i));
         return [n];
       }));
       const head = el('span', 'side'); this.heads.push([head, a]);
@@ -63,6 +66,8 @@ export class Scoreboard {
     this.root.append(el('div', 'main', block('red'), el('div', 'clock', this.timer, this.period), block('blue')), table, this.state);
     this.callouts.setAttribute('role', 'status');
   }
+
+  setPresent(team: number, on: boolean) { const n = this.numbers.get(team)!; n.classList.toggle('absent', !on); (n.lastChild as HTMLElement).hidden = on; }
 
   setLang(lang: Lang) {
     this.lang = lang;

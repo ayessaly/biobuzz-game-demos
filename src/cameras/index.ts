@@ -93,7 +93,7 @@ export class Cameras {
   }
 
   private robotIndex(): number | null {
-    return this.view.startsWith('robot:') ? Number(this.view.slice(6)) : null;
+    return /^(robot|beside):/.test(this.view) ? Number(this.view.split(':')[1]) : null;
   }
 
   private anchor(): THREE.Vector3 | null {
@@ -129,7 +129,7 @@ export class Cameras {
     // Behind the robot in its starting direction, slightly to one side: rear plaque and the field ahead.
     const p = this.poseOf(Number(name));
     const target = v(p.x, 0.14, p.z);
-    const yaw = p.yaw + 0.6, d = 1.15 * narrow;
+    const yaw = p.yaw + (what === 'beside' ? -0.6 : 0.6), d = 1.15 * narrow;
     return { target, position: target.clone().add(v(Math.sin(yaw) * d, 0.62 * d, Math.cos(yaw) * d)) };
   }
 

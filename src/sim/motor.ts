@@ -31,6 +31,7 @@ export class Motor {
   private head = 0;
   readonly ticksPerRadian: number;
   private readonly period: number;
+  private readonly first: { velocity: { p: number; i: number; d: number; f: number }; positionP: number; tolerance: number };
 
   /** `mount` turns FORWARD of the program into the working direction of the mechanism (+1 or -1). */
   constructor(readonly name: string, readonly port: number, private readonly mount: number, ticksPerTurn: number, readonly maxTicks: number, p: Params) {
@@ -39,6 +40,7 @@ export class Motor {
     this.positionP = p.get('hub.positionP');
     this.tolerance = p.get('hub.busyTolerance');
     this.period = p.get('hub.loop');
+    this.first = { velocity: { ...this.velocity }, positionP: this.positionP, tolerance: this.tolerance };
   }
   private sign() { return this.reversed ? -this.mount : this.mount; }
   /** Encoder counts in the working direction. */
@@ -75,6 +77,8 @@ export class Motor {
   }
   /** Everything off, as the hub does when a program ends. */
   cut() { this.mode = 'RUN_WITHOUT_ENCODER'; this.power = 0; this.bySpeed = false; this.targetSpeed = 0; }
+  /** Settings of the last program go when the next one starts; the encoder keeps counting. */
+  renew() { this.cut(); this.reversed = false; this.float = false; this.enabled = true; this.target = null; this.integral = this.lastError = 0; this.velocity = { ...this.first.velocity }; this.positionP = this.first.positionP; this.tolerance = this.first.tolerance; }
 }
 
 /** Continuous rotation servo: speed follows power. */
@@ -90,4 +94,5 @@ export class Servo360 {
     this.angle += this.speed * dt;
   }
   cut() { this.power = 0; }
+  renew() { this.power = 0; this.reversed = false; }
 }

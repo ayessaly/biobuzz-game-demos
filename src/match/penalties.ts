@@ -90,7 +90,7 @@ function cases(field: FieldData, robot: RobotData): Record<FoulKey, Case> {
       scripts: (game, bots) => {
         const a = bots[0]!;
         return [(function* () {
-          game.say('capG407Start'); game.look(`robot:${RED}`);
+          game.say('capG407Start'); game.look(`beside:${RED}`) /* the leg of the HIVE hides the other side */;
           a.careless = true;
           yield* a.collect(possessionLimit + 1, isPollen(game), game.t + 25);
           game.call(a.team, 'warning', 'G407'); game.say('capG407Wrong');

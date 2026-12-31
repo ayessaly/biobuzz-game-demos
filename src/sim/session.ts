@@ -8,10 +8,13 @@ import { describe, JavaError, offerOf, Runtime, Stopped, type Gen } from '../jav
 import { AUTO, MATCH_END, TELEOP_START } from '../rules';
 import type { Pose } from '../state';
 import { Arena } from './arena';
+import type { Mate } from './mate';
 import { DT } from './robot';
 import { IDLE, Pad, sdk, type Host, type PadInput } from './sdk';
 
-export interface SessionInput { field: FieldData; robot: RobotData; team: number; start: Pose; program: Compiled; op: OpModeInfo; run?: number; bare?: boolean }
+export interface SessionInput { field: FieldData; robot: RobotData; team: number; start: Pose; program: Compiled; op: OpModeInfo; run?: number; bare?: boolean; mate?: Mate; flower?: number;
+  /** A whole match in real time: the program waits so many seconds for START, or, with an arena, goes on where AUTO ended. */
+  match?: { wait: number } | { arena: Arena } }
 export interface Failure { text: string; line: number }
 /** Seconds between INIT and START when nobody presses the button. */
 const INIT = 2;
@@ -41,14 +44,26 @@ export class Session implements Host {
   private startAt: number;
   private offAt: number | null = null;
   private limit = Infinity;
+  /** Where the clock should be. */
+  private wanted = 0;
   private program: Gen<void> | null;
   private readonly rt: Runtime;
+  private readonly step: number;
 
   constructor(readonly input: SessionInput) {
-    const teleop = input.op.kind === 'teleop';
-    this.arena = new Arena({ ...input, begin: teleop ? TELEOP_START : 0 });
+    const teleop = input.op.kind === 'teleop', { match } = input;
+    if (match && 'arena' in match) {
+      this.arena = match.arena;
+      this.arena.robot.renew();
+      this.wanted = this.now = this.arena.robot.time;
+      this.startAt = this.now + TELEOP_START - this.arena.t;
+    } else {
+      this.arena = new Arena({ ...input, begin: teleop ? TELEOP_START : 0 });
+      this.startAt = teleop ? Infinity : match ? match.wait : INIT;
+    }
     this.stopAt = teleop ? MATCH_END : AUTO;
-    this.startAt = teleop ? Infinity : INIT;
+    /** In a match the page has to come back between two pictures, also while the program waits for START. */
+    this.step = match ? 0.02 : Infinity;
     this.rt = new Runtime(sdk(this));
     this.rt.load(input.program.code, input.program.parents);
     this.program = this.main();
@@ -79,19 +94,19 @@ export class Session implements Host {
     while (this.now < until - 1e-9) { this.spend(Math.min(0.02, until - this.now)); if (this.rt.due) yield; }
     this.spend(0);
   }
-  *waitForStart(): Gen<void> { while (!this.started) { this.spend(this.startAt < Infinity ? Math.max(IDLE, this.startAt - this.now) : 0.005); if (this.rt.due) yield; } }
+  *waitForStart(): Gen<void> { while (!this.started) { this.spend(this.startAt < Infinity ? Math.max(IDLE, Math.min(this.step, this.startAt - this.now)) : 0.005); if (this.rt.due) yield; } }
   quit(): never { this.over = true; throw new Stopped(); }
-  show(text: string) { const last = this.screen.at(-1); if (last?.[1] !== text) this.screen.push([this.started ? this.arena.t : this.now - (this.startAt < Infinity ? this.startAt : 1e6), text]); }
+  show(text: string) { const last = this.screen.at(-1); if (last?.[1] !== text) this.screen.push([this.started || this.arena.t > 0 && this.arena.begin === 0 ? this.arena.t : this.now - (this.startAt < Infinity ? this.startAt : 1e6), text]); }
 
   /** The robot moves on to this time. */
   private move(until: number) {
     const { arena } = this, { robot } = arena;
     this.now = until;
     while (robot.time + DT <= until + 1e-9) {
-      if (!this.started && robot.time >= this.startAt - 1e-9) { this.started = true; arena.start(); }
+      if (!this.started && robot.time >= this.startAt - 1e-9) { this.started = true; if (!arena.running) arena.start(); }
       if (this.started && !this.over && arena.t >= this.stopAt - 1e-9) { this.over = true; this.now = robot.time; return; }
       arena.step();
-      if (!this.started) this.movedInInit = Math.max(this.movedInInit, Math.hypot(robot.x - robot.startX, robot.z - robot.startZ));
+      if (!arena.running) this.movedInInit = Math.max(this.movedInInit, Math.hypot(robot.x - robot.startX, robot.z - robot.startZ));
     }
   }
 
@@ -107,7 +122,10 @@ export class Session implements Host {
   /** Work on by this many seconds. */
   advance(seconds: number) {
     if (this.done) return;
-    const goal = this.now + seconds;
+    // A program can only pause between two of its steps and so goes a little too far: the next picture waits for it.
+    this.wanted = Math.max(this.wanted, this.now - 0.5) + seconds;
+    const goal = this.wanted;
+    if (goal <= this.now) return;
     if (this.program) {
       this.limit = goal; this.rt.due = false; this.rt.refuel();
       try {

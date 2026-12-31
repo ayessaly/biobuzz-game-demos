@@ -5,17 +5,30 @@
 import type { FieldData, RobotData } from '../data';
 import type { Compiled, OpModeInfo } from '../java/compile';
 import { AUTO, MATCH_END, TELEOP_START } from '../rules';
-import { scoreLines, type ScoreLine } from '../scoring';
+import { scoreLines, type RobotFact, type ScoreLine } from '../scoring';
+import { buildTape, type Tape } from '../match/tape';
+import type { Mate } from '../sim/mate';
 import { AFTER, Session, type Failure } from '../sim/session';
-import type { PadInput } from '../sim/sdk';
-import type { Caption, Pose, Scenario } from '../state';
+import { REST, type PadInput } from '../sim/sdk';
+import type { Caption, Pose, Scenario, StarterBotState } from '../state';
 import { Arena } from '../sim/arena';
 import { cutOut } from './carry';
 import { farStart, sideStart, startOf } from './tipRed';
 
 export const STARTS = ['hive', 'far', 'side', 'open'] as const;
 export type StartPlace = (typeof STARTS)[number];
-const TEAM = 0;
+const TEAM = 0, PARTNER = 1;
+/** Seconds the drive team counts down before a practice match. */
+const COUNTDOWN = 3;
+export type Mates = Record<'route' | 'partner', Mate>;
+/** Both programs of the two-robot demo, to stand in as the partner: Route at the audience wall, Partner at the far wall. */
+export function matesFrom(tape: Tape, field: FieldData): Mates {
+  const film = buildTape('codeRoute', tape, field);
+  const one = (i: number): Mate => { const state = (t: number) => film.stateAt(t).robots[i] as StarterBotState; return { team: PARTNER, state, pose: (t) => state(t).pose, shots: tape.program!.parts[i]!.shots }; };
+  return { route: one(0), partner: one(1) };
+}
+export interface LabOptions { /** The partner robot is on the field. */ mate: boolean; /** Seconds per POLLEN out of a FLOWER; 0 = the robot takes none there. */ flower: number }
+export interface Chosen { program: Compiled; op: OpModeInfo; /** Is it the program in the editor? Then an error can point to its line. */ own: boolean }
 export function startPose(place: StartPlace, field: FieldData, robot: RobotData): Pose {
   // 'open' is no place in a match: only tiles and walls, to try a drive or a turn.
   return place === 'hive' ? startOf(field, robot) : place === 'far' ? farStart(field, robot) : place === 'side' ? sideStart(field, robot) : { x: -0.5, z: 0.6, yaw: 0 };
@@ -29,17 +42,30 @@ export interface LabResult {
   ended: number | null;
   /** Metres moved between INIT and START. */
   movedInInit: number;
-  leave: boolean; park: boolean; tips: number; shots: number; held: number; points: number;
+  leave: boolean; park: boolean;
+  /** The partner robot at the end of AUTO, if there is one. */
+  mate: { leave: boolean; park: boolean } | null;
+  /** A whole match. parkEnd: null = it was stopped before the end. own: `error` is about the program in the editor. */
+  match: { parkEnd: boolean | null; auto: number; own: boolean } | null;
+  tips: number; shots: number; held: number; points: number;
+  /** Launches that landed in a CELL. */
+  landed: number;
+  /** POLLEN out of FLOWERS. */
+  picked: number;
   touches: { t: number; what: string }[];
 }
 export interface Tally { done: number; runs: number; leave: number; park: number; tip: number; error: number; touched: number }
 
-export function resultOf(s: Session): LabResult {
-  const { arena } = s, auto = s.input.op.kind === 'auto', facts = arena.factsAt(auto ? AUTO : arena.t).robots[0]!;
+/** `first`: the AUTO part of a practice match. */
+export function resultOf(s: Session, first?: Session, own = true): LabResult {
+  const { arena } = s, auto = s.input.op.kind === 'auto', lines = scoreLines(arena.events).filter((l) => l.alliance === 'red');
+  const [facts, mate] = arena.factsAt(auto || first ? AUTO : arena.t).robots as [RobotFact, RobotFact?], ended = arena.events.find((e) => e.kind === 'matchEnd');
   return {
-    kind: s.input.op.kind, bare: s.input.bare ?? false, error: s.error, ended: s.ended, movedInInit: s.movedInInit, leave: !facts.touchingWall, park: facts.inOwnLoadingZone,
+    kind: s.input.op.kind, bare: s.input.bare ?? false, error: s.error, ended: s.ended, movedInInit: (first ?? s).movedInInit, leave: !facts.touchingWall, park: facts.inOwnLoadingZone,
     tips: arena.events.filter((e) => e.kind === 'tip' && e.hive === 'red').length, shots: arena.shots.length, held: arena.held.length,
-    points: scoreLines(arena.events).filter((l) => l.alliance === 'red').reduce((n, l) => n + l.points, 0),
+    landed: arena.landed, picked: arena.fromFlowers, mate: mate ? { leave: !mate.touchingWall, park: mate.inOwnLoadingZone } : null,
+    match: first ? { parkEnd: ended ? ended.facts.robots[0]!.inOwnLoadingZone : null, auto: lines.filter((l) => l.phase === 'auto').reduce((n, l) => n + l.points, 0), own } : null,
+    points: lines.reduce((n, l) => n + l.points, 0),
     touches: arena.robot.touches.map(({ t, what }) => ({ t, what })),
   };
 }
@@ -59,13 +85,17 @@ export class Lab {
   private repeat: Session | null = null;
   private cut: ReturnType<typeof cutOut> = cutOut(0, Infinity, 0, 1);
   private seen = 0;
+  /** Practice match: both programs, and the AUTO part once it is over. */
+  private next: { auto: Chosen; teleop: Chosen } | null = null;
+  private first: Session | null = null;
+  private mates: Mates | null = null;
   private captions: Caption[] = [{ from: 0, key: 'capLab' }];
 
-  constructor(private readonly field: FieldData, private readonly robot: RobotData, private place: StartPlace) {
+  constructor(private readonly field: FieldData, private readonly robot: RobotData, private place: StartPlace, private readonly options: LabOptions = { mate: false, flower: 0 }) {
     this.arena = this.fresh();
     const lab = this;
     this.scenario = {
-      labelKey: 'lab', robots: [TEAM],
+      labelKey: 'lab', robots: [TEAM, PARTNER],
       get duration() { return lab.duration; }, get events() { return lab.arena.events; }, get captions() { return lab.captions; },
       matchTime: (t) => this.cut.matchTime(t), clipTime: (m) => this.cut.clipTime(m),
       factsAt: (m) => this.arena.factsAt(m), stateAt: (t) => this.arena.stateAt(this.cut.matchTime(t)),
@@ -73,17 +103,28 @@ export class Lab {
     };
   }
 
-  private fresh(begin = 0) { return new Arena({ field: this.field, robot: this.robot, team: TEAM, start: startPose(this.place, this.field, this.robot), begin, bare: this.place === 'open' }); }
+  /** What every run has in common. */
+  private get setting() {
+    const { place, options } = this;
+    return { field: this.field, robot: this.robot, team: TEAM, start: startPose(place, this.field, this.robot), bare: place === 'open', mate: this.partner ?? undefined, flower: options.flower || undefined };
+  }
+  /** The partner starts at the wall where this robot does not; on the practice floor there is none. */
+  get partner(): Mate | null { return this.options.mate && this.mates && this.place !== 'open' ? (this.place === 'far' ? this.mates.route : this.mates.partner) : null; }
+  setMates(mates: Mates) { this.mates = mates; if (this.phase === 'idle') this.reset(); }
+  setOptions(o: Partial<LabOptions>) { Object.assign(this.options, o); this.reset(); }
+  /** Match time of the run, minus the seconds before its start. */
+  get now() { return this.next && !this.arena.running ? this.arena.robot.time - COUNTDOWN : this.arena.t; }
+  get inMatch() { return this.next !== null; }
+  private fresh(begin = 0) { return new Arena({ ...this.setting, begin }); }
   private screenAt(m: number) {
-    const s = this.session?.screen;
-    if (!s) return '';
+    const s = [...(this.first?.screen ?? []), ...(this.session?.screen ?? [])];
     return (this.phase === 'init' || this.phase === 'live' ? s.at(-1) : s.filter(([t]) => t <= m + 1e-6).at(-1))?.[1] ?? '';
   }
   private go(phase: LabPhase, caption: Caption['key']) { this.phase = phase; this.captions = [{ from: 0, key: caption }]; this.version++; this.onPhase(); }
 
   /** Put the robot at a starting place; forgets the last run. */
   reset(place = this.place) {
-    this.place = place; this.session = this.repeat = null; this.result = this.tally = null; this.lines = []; this.seen = 0; this.duration = 0.01;
+    this.place = place; this.session = this.repeat = this.first = null; this.next = null; this.result = this.tally = null; this.lines = []; this.seen = 0; this.duration = 0.01;
     this.arena = this.fresh(); this.cut = cutOut(0, Infinity, 0, 1);
     this.go('idle', 'capLab');
   }
@@ -97,17 +138,27 @@ export class Lab {
     this.cut = cutOut(TELEOP_START, Infinity, 0, MATCH_END + AFTER);
     this.go('init', 'capLabInit');
   }
-  private make(program: Compiled, op: OpModeInfo, run: number) { return new Session({ field: this.field, robot: this.robot, team: TEAM, start: startPose(this.place, this.field, this.robot), program, op, run, bare: this.place === 'open' }); }
+  /** A whole match on one field: AUTO, 8 seconds, TeleOp. The page presses INIT and START. */
+  play(auto: Chosen, teleop: Chosen) {
+    this.reset();
+    this.next = { auto, teleop };
+    this.session = new Session({ ...this.setting, program: auto.program, op: auto.op, match: { wait: COUNTDOWN } });
+    this.arena = this.session.arena;
+    this.cut = cutOut(0, Infinity, 0, MATCH_END + AFTER);
+    this.go('live', 'capMatchReady');
+  }
+  private make(program: Compiled, op: OpModeInfo, run: number) { return new Session({ ...this.setting, program, op, run }); }
 
   /** The START button. */
   start() { if (this.phase === 'init') { this.session!.press(); this.go('live', 'capLabLive'); } }
   /** The STOP button. */
   stop() {
     if (this.phase === 'working') this.reset();
+    else if (this.next && !this.first && this.phase === 'live') { if (!this.arena.running) this.reset(); else { this.arena.robot.cut(); this.finish(); } }
     else this.session?.stop();
   }
   /** The same program again with slightly different robots. */
-  again(runs: number) { if (this.phase === 'replay' && this.result?.kind === 'auto') { this.tally = { done: 0, runs, leave: 0, park: 0, tip: 0, error: 0, touched: 0 }; this.repeat = null; this.onPhase(); } }
+  again(runs: number) { if (this.phase === 'replay' && this.result?.kind === 'auto' && !this.result.match) { this.tally = { done: 0, runs, leave: 0, park: 0, tip: 0, error: 0, touched: 0 }; this.repeat = null; this.onPhase(); } }
 
   /** Called for every picture. `budget`: milliseconds that may be spent on working ahead. */
   tick(dt: number, pads: readonly PadInput[], budget: number) {
@@ -117,8 +168,11 @@ export class Lab {
       while (!s.done && performance.now() < until) s.advance(0.1);
       if (s.done) this.finish();
     } else if (this.phase === 'init' || this.phase === 'live') {
-      if (pads[0]) s.feed(pads[0], pads[1]);
+      // In AUTO and in the 8 seconds after it nobody touches the gamepad.
+      const hands = !this.next || (this.first !== null && s.started);
+      if (pads[0]) s.feed(hands ? pads[0] : REST, hands ? pads[1] : REST);
       s.advance(dt);
+      if (this.next) this.follow(s);
       if (s.error && this.phase === 'init') s.stop();
       this.version++;
       if (this.arena.events.length !== this.seen) { this.seen = this.arena.events.length; this.lines = this.place === 'open' ? [] : scoreLines(this.arena.events); }
@@ -136,11 +190,25 @@ export class Lab {
     }
   }
 
+  /** Practice match: from AUTO to TeleOp, and the sentence under the picture. */
+  private follow(s: Session) {
+    const { arena, first } = this, t = arena.t;
+    if (!first && t >= AUTO) {
+      this.first = s;
+      const { program, op } = this.next!.teleop;
+      this.session = new Session({ ...this.setting, program, op, match: { arena } });
+      return;
+    }
+    const key = !arena.running ? 'capMatchReady' : t < AUTO ? 'capMatchAuto' : !s.started ? 'capMatchWait' : 'capMatchDrive';
+    if (this.captions[0]!.key !== key) this.captions = [{ from: 0, key }];
+  }
+
   private finish() {
-    const s = this.session!, r = (this.result = resultOf(s)), { arena } = this;
+    const { next, first, arena } = this, s = this.session!, r = (this.result = resultOf(s, next ? first ?? s : undefined, !next || (first && !first.error ? next.teleop : next.auto).own));
+    if (first?.error) r.error = first.error;
     this.lines = r.bare ? [] : scoreLines(arena.events);
     let captions: Caption[];
-    if (r.kind === 'auto') {
+    if (r.kind === 'auto' && !r.match) {
       // The wait between the last movement and the end of AUTO is cut out.
       const tip = arena.events.find((e) => e.kind === 'tip')?.t ?? 0, rest = Math.max(arena.robot.stoppedAt, tip + 3, s.ended ?? 0), cutFrom = Math.ceil(Math.max(rest, 0)) + 1.5;
       this.cut = cutOut(0, cutFrom, AUTO - 3, AUTO + AFTER);

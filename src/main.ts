@@ -5,13 +5,14 @@ import { fetchJson, type FieldData, type RobotData } from './data';
 import { Clock } from './player/clock';
 import { createRobots } from './robots';
 import { buildTape, type Tape } from './match/tape';
-import { FOULS, tapeFile, TAPES } from './match/tapeList';
+import { CODES, FOULS, tapeFile, TAPES } from './match/tapeList';
 import { keepOffline } from './offline';
 import { matchClock } from './rules';
 import { buildEndgame } from './scenarios/endgame';
 import { buildFlower } from './scenarios/flower';
 import { buildGarden } from './scenarios/garden';
-import { Lab } from './scenarios/lab';
+import { Lab, matesFrom } from './scenarios/lab';
+import { buildReferee, REF_CASES, refNumber } from './scenarios/referee';
 import { buildRecorded, type RunFile } from './scenarios/recorded';
 import { buildTipRed } from './scenarios/tipRed';
 import { buildTour } from './scenarios/tour';
@@ -22,7 +23,9 @@ import { Stage } from './scene/stage';
 import { pendingLines, scoreLines, type ScoreLine } from './scoring';
 import type { Scenario, SceneKey, ViewId } from './state';
 import { Ui, type TimelineMark } from './ui';
-import { LabPanel, savedPlace } from './ui/lab';
+import { LabPanel, savedOptions, savedPlace } from './ui/lab';
+import { MatchPage } from './ui/match';
+import { RefPanel } from './ui/referee';
 import type { Key } from './ui/i18n';
 import { CALLOUT } from './ui/scoreboard';
 
@@ -44,32 +47,42 @@ let ui: Ui | undefined;
 const root = document.getElementById('app')!;
 
 /** Every demo: worked out here, or the recording it plays if real code drives it. */
-const DEMOS: Record<Exclude<SceneKey, (typeof TAPES)[number] | 'lab'>, string | ((field: FieldData, robot: RobotData) => { scenario: Scenario })> = {
+const DEMOS: Record<Exclude<SceneKey, (typeof TAPES)[number] | 'lab' | 'referee' | 'match'>, string | ((field: FieldData, robot: RobotData) => { scenario: Scenario })> = {
   tour: buildTour, demoTip: buildTipRed, demoFlower: buildFlower, demoGarden: buildGarden, demoEnd: buildEndgame,
   runGobilda: 'run-gobilda.json', runPark: 'run-park.json', runSide: 'run-side.json', runDuo: 'run-duo.json',
 };
 const GROUPS: [Key, SceneKey[]][] = [
-  ['groupTour', ['tour']], ['groupScore', ['demoTip', 'demoFlower', 'demoGarden', 'demoEnd']], ['groupFoul', FOULS],
-  ['groupMatch', ['matchNew', 'matchStrong']], ['groupLab', ['lab']], ['groupCode', ['runGobilda', 'runPark', 'runSide', 'runDuo']],
+  ['groupTour', ['tour']], ['groupScore', ['demoTip', 'demoFlower', 'demoGarden', 'demoEnd']], ['groupFoul', ['referee', ...FOULS]],
+  ['groupMatch', ['match', 'matchNew', 'matchStrong']], ['groupLab', ['lab']], ['groupCode', ['runGobilda', 'runPark', 'runSide', 'runDuo', ...CODES]],
 ];
 const scenes = GROUPS.flatMap(([, keys]) => keys);
 const isTape = (key: SceneKey): key is (typeof TAPES)[number] => (TAPES as readonly SceneKey[]).includes(key);
 
+/** The page behind an address. Two pages have more than one: `#referee-3` is the third call, `#labmatch` is "Your code" with the practice match open. */
+const pageOf = (hash: string): SceneKey => (hash === 'labmatch' ? 'lab' : /^referee-\d+$/.test(hash) ? 'referee' : scenes.includes(hash as SceneKey) ? (hash as SceneKey) : 'tour');
+
 async function start() {
+  const hash = location.hash.slice(1), key = pageOf(hash);
+  // Also when somebody opens a link to another demo, or goes back, in a tab where the page is already open.
+  window.addEventListener('hashchange', () => { if (location.hash.slice(1) !== hash) location.reload(); });
+  if (key === 'match') { new MatchPage(root); return; }
   const [field, robot] = await Promise.all([fetchJson<FieldData>('field.json'), fetchJson<RobotData>('robot.json')]);
-  const wanted = location.hash.slice(1) as SceneKey, key = scenes.includes(wanted) ? wanted : 'tour', demo = isTape(key) || key === 'lab' ? null : DEMOS[key];
-  const lab = key === 'lab' ? new Lab(field, robot, savedPlace()) : null;
+  const demo = isTape(key) || key === 'lab' || key === 'referee' ? null : DEMOS[key];
+  const lab = key === 'lab' ? new Lab(field, robot, savedPlace(), savedOptions()) : null, nr = refNumber(hash);
+  lab?.setMates(matesFrom(await fetchJson<Tape>(tapeFile('codeRoute')), field));
+  const ref = key === 'referee' ? buildReferee(nr, await fetchJson<Tape>(tapeFile(REF_CASES[nr - 1]!.key)), field) : null;
   let scenario: Scenario;
   if (lab) scenario = lab.scenario;
+  else if (ref) scenario = ref.scenario;
   else if (demo === null) scenario = buildTape(key, await fetchJson<Tape>(tapeFile(key as (typeof TAPES)[number])), field);
   else if (typeof demo === 'string') {
     const f = await fetchJson<RunFile>(demo);
     scenario = buildRecorded(field, robot, f.parts, key, f.summary).scenario;
   } else scenario = demo(field, robot).scenario;
-  const lines = scoreLines(scenario.events);
+  const lines = scoreLines(scenario.events), withoutFouls = lines.filter((l) => l.category !== 'foul');
   const clock = new Clock(scenario.duration);
   const marksOf = (all: readonly ScoreLine[]): TimelineMark[] => all.map((l) => ({ t: scenario.clipTime(l.t), alliance: l.alliance, clock: matchClock(l.t - 1e-6).left, label: l.category }));
-  const marks = marksOf(lines);
+  const marks = ref ? [] : marksOf(lines);
   for (const q of scenario.placed ?? []) marks.push({ t: scenario.clipTime(q.t), alliance: teams[q.team]!.alliance, clock: matchClock(q.t - 1e-6).left, label: q.category });
   ui = new Ui(root, teams, scenario, clock, {
     selectView: (id) => selectView(id),
@@ -77,6 +90,9 @@ async function start() {
     selectDemo: (next) => { location.hash = next; },
     update: () => { location.reload(); },
   }, GROUPS, marks);
+  let opened = 0;
+  const judge = ref && new RefPanel(ui, ref, clock, nr, () => { opened++; });
+  if (ref) clock.play();
   const panel = lab && new LabPanel(ui, lab, (phase) => {
     // A new run is played from its start; after driving, the picture stays where the drive ended.
     ui!.setLive(phase === 'init' || phase === 'live');
@@ -84,10 +100,9 @@ async function start() {
     clock.setDuration(lab.duration, lab.result?.kind === 'teleop' ? lab.duration : 0);
     ui!.setMarks(phase === 'replay' ? marksOf(lab.lines) : []);
     if (phase === 'replay' && lab.result?.kind === 'auto') clock.play();
-  });
-  // Also when somebody opens a link to another demo, or goes back, in a tab where the page is already open.
-  window.addEventListener('hashchange', () => { const next = location.hash.slice(1); if (next !== key && (scenes as string[]).includes(next)) location.reload(); });
-  await run(ui, clock, field, robot, scenario, () => lab?.lines ?? lines, (dt) => {
+  }, hash === 'labmatch');
+  await run(ui, clock, field, robot, scenario, () => lab?.lines ?? (ref && !(ref.open && ref.severity) ? withoutFouls : lines), (dt) => {
+    if (judge) { judge.hold(); return opened; }
     if (!lab || !panel) return 0;
     lab.tick(dt, panel.pads(), 24);
     if (lab.phase === 'init' || lab.phase === 'live') clock.setDuration(lab.duration, lab.duration);
@@ -122,7 +137,7 @@ async function run(ui: Ui, clock: Clock, field: FieldData, robot: RobotData, sce
     const fade = (from: number) => { const age = t - from; return Math.min(1, (CALLOUT - age) / 0.8) * (0.7 + 0.3 * Math.cos(age * 5)); };
     highlights.show([...(scenario.lit?.(t) ?? []), ...placed.map((q) => ({ at: q.spot, alliance: teams[q.team]!.alliance, strength: fade(scenario.clipTime(q.t)) })), ...fresh.map((l) => {
       const i = l.team === undefined ? 0 : present.indexOf(l.team);
-      return { ...markOf(l, flowerNames), pose: state.robots[Math.max(0, i)]!.pose, alliance: l.alliance, strength: fade(scenario.clipTime(l.t)) };
+      return { ...markOf(l, flowerNames), pose: (state.robots[Math.max(0, i)] ?? state.robots[0]!).pose, alliance: l.alliance, strength: fade(scenario.clipTime(l.t)) };
     })]);
   };
 
@@ -132,11 +147,12 @@ async function run(ui: Ui, clock: Clock, field: FieldData, robot: RobotData, sce
   let dirty = true;
   const invalidate = () => { dirty = true; };
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const cameras = new Cameras(ui.canvas, field, (i) => state.robots[present.indexOf(i)]!.pose, () => still.matches, invalidate);
+  const cameras = new Cameras(ui.canvas, field, (i) => (state.robots[present.indexOf(i)] ?? state.robots[0]!).pose, () => still.matches, invalidate);
 
   const labelAt = new THREE.Vector3();
   const drawLabels = () => {
     robots.forEach((r, i) => {
+      if (!state.robots[i]) return ui.showLabel(i, null);
       const p = state.robots[i]!.pose;
       labelAt.set(p.x, LABEL_HEIGHT, p.z);
       // In a hive close-up the hive matters: no label on top of it.
@@ -170,7 +186,7 @@ async function run(ui: Ui, clock: Clock, field: FieldData, robot: RobotData, sce
       version = now;
       shown = clock.time;
       state = scenario.stateAt(shown);
-      robots.forEach((r, i) => r.apply(state.robots[i]!));
+      robots.forEach((r, i) => { const q = state.robots[i]; r.root.visible = q !== undefined; if (q) r.apply(q); });
       fieldView.setHiveAngle('red', state.hives.red);
       fieldView.setHiveAngle('blue', state.hives.blue);
       balls.setPositions(state.balls);

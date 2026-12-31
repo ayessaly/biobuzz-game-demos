@@ -4,8 +4,9 @@
  */
 import type { FieldData, Vec3 } from '../data';
 import type { FieldFacts, GameEvent } from '../scoring';
-import type { Call, Caption, CaptionKey, Placed, RobotKind, RobotState, RoleKey, Scenario, SceneKey, ViewId } from '../state';
-import type { Game } from './game';
+import type { Call, Caption, CaptionKey, Placed, RobotKind, RobotState, RoleKey, Scenario, SceneKey, SimState, ViewId } from '../state';
+import type { MateShot } from '../sim/mate';
+import type { Summary } from '../scenarios/recorded';
 
 /** Whole numbers in the file are tenths of a millimetre or 1/10000 rad. */
 const UNIT = 1e-4, RATE = 30;
@@ -19,7 +20,13 @@ export interface Tape {
   closeUps: ViewId[];
   /** Match times shown in slow motion. */
   slow: [number, number][];
+  /** Runs of real code: file and Driver Hub text of each robot, its launches, results of the repeats. */
+  program?: { summary: Summary; parts: { team: number; file: string; screen: [number, string][]; shots: MateShot[] }[] };
+  /** An assumption that stays on the picture. */
+  note?: CaptionKey;
 }
+/** Anything that can be filmed: a played game or a run of real code. */
+export interface Film extends Pick<Tape, 'events' | 'placed' | 'calls' | 'captions' | 'guide'> { begin: number; end: number; bots: { kind: RobotKind; team: number }[]; stateAt(t: number): SimState; factsAt(t: number): FieldFacts }
 
 const flat = (r: RobotState): number[] => (r.kind === 'generic'
   ? [r.pose.x, r.pose.z, r.pose.yaw, ...r.rolled, r.tray.lift, r.tray.reach, r.tray.tilt, r.roller]
@@ -53,7 +60,7 @@ export function unpack(bytes: Uint8Array, rows: number, count: number): Int32Arr
   });
 }
 
-export function record(game: Game, extra: { roles?: RoleKey[]; full?: boolean; closeUps: ViewId[]; slow?: [number, number][] }): Tape {
+export function record(game: Film, extra: Pick<Tape, 'roles' | 'full' | 'closeUps' | 'program' | 'note'> & { slow?: [number, number][] }): Tape {
   const count = Math.round((game.end - game.begin) * RATE) + 1, rows: number[][] = [];
   for (let k = 0; k < count; k++) {
     const s = game.stateAt(game.begin + k / RATE), all = [...s.robots.flatMap(flat), s.hives.red, s.hives.blue, ...s.balls.flat()];
@@ -63,7 +70,7 @@ export function record(game: Game, extra: { roles?: RoleKey[]; full?: boolean; c
   for (let t = game.begin; t <= game.end; t += 0.25) { const f = game.factsAt(t); if (JSON.stringify(f) !== JSON.stringify(facts.at(-1)?.[1])) facts.push([t, f]); }
   return {
     begin: game.begin, count, kinds: game.bots.map((b) => b.kind), teams: game.bots.map((b) => b.team), roles: extra.roles, full: extra.full, data: btoa(Array.from(pack(rows), (b) => String.fromCharCode(b)).join('')),
-    events: game.events, placed: game.placed, calls: game.calls, captions: game.captions, guide: game.guide, facts, closeUps: extra.closeUps, slow: extra.slow ?? [],
+    events: game.events, placed: game.placed, calls: game.calls, captions: game.captions, guide: game.guide, facts, closeUps: extra.closeUps, slow: extra.slow ?? [], program: extra.program, note: extra.note,
   };
 }
 
@@ -86,7 +93,9 @@ export function buildTape(labelKey: SceneKey, tape: Tape, field: FieldData): Sce
   const { clipTime, matchTime } = stretch(tape.begin, tape.slow), end = tape.begin + (tape.count - 1) / RATE;
   const clip = (list: { from: number }[]) => list.map((q) => ({ ...q, from: Math.max(0, clipTime(q.from)) }));
   return {
-    labelKey, robots: tape.teams, kinds: tape.kinds, roles: tape.roles, full: tape.full, duration: clipTime(end), matchTime, clipTime,
+    labelKey, note: tape.note,
+    program: tape.program && { summary: tape.program.summary, parts: tape.program.parts.map((q) => ({ team: q.team, file: q.file, screen: (t) => q.screen.filter(([at]) => at <= matchTime(t) + 1e-6).at(-1)?.[1] ?? '' })) },
+    robots: tape.teams, kinds: tape.kinds, roles: tape.roles, full: tape.full, duration: clipTime(end), matchTime, clipTime,
     events: tape.events, placed: tape.placed, calls: tape.calls, closeUps: tape.closeUps, slow: (t) => tape.slow.some(([a, b]) => matchTime(t) >= a && matchTime(t) < b),
     captions: clip(tape.captions) as Caption[], guide: tape.guide.length ? (clip(tape.guide) as Scenario['guide']) : undefined,
     factsAt: (m) => (tape.facts.filter(([t]) => t <= m + 1e-6).at(-1) ?? tape.facts[0]!)[1],

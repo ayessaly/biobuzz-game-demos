@@ -16,6 +16,8 @@ export interface TimelineMark { t: number; alliance: Alliance; clock: number; la
 const VIEW_NAME: Record<string, Key> = {
   hives: 'hives', 'hive:red': 'hiveRed', 'hive:blue': 'hiveBlue', 'garden:red': 'gardenRed', 'garden:blue': 'gardenBlue', 'loading:red': 'loadingRed', 'loading:blue': 'loadingBlue',
 };
+/** Names in the list of demos; two pages share their address with a word of the scoreboard. */
+const sceneName = (key: SceneKey): Key => (key === 'referee' ? 'refTitle' : key === 'match' ? 'matchTitle' : key);
 const viewName = (id: ViewId): Key => (id.startsWith('flower:') ? 'flower' : VIEW_NAME[id]!);
 
 const ICON = {
@@ -24,6 +26,7 @@ const ICON = {
   restart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h3v15H5zM20 4.5v15L9 12z"/></svg>',
   download: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3h3v8.5H18l-6 6-6-6h4.5zM4 19h16v2.5H4z"/></svg>',
   code: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 6 2.5 12l6.1 6 1.7-1.8L6 12l4.3-4.2zm6.8 0-1.7 1.8L18 12l-4.3 4.2 1.7 1.8 6.1-6z"/></svg>',
+  timer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 1.5h6v2.3H9zM12 5a8.6 8.6 0 1 0 0 17.2A8.6 8.6 0 0 0 12 5zm0 2.4a6.2 6.2 0 1 1 0 12.4 6.2 6.2 0 0 1 0-12.4zm-1.1 2v5h4.6v-2.1h-2.4V9.400z" fill-rule="evenodd"/></svg>',
   robot: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v3h6v12H5V5h6zM8 9v3h3V9zm5 0v3h3V9zM3 19h18v2.5H3z" fill-rule="evenodd"/></svg>',
 };
 
@@ -51,6 +54,7 @@ export class Ui {
   private readonly names: [HTMLElement, Key, string?][] = [];
   private readonly views = new Map<ViewId, HTMLButtonElement>();
   private readonly labels: HTMLElement[];
+  private readonly teamBtns: HTMLButtonElement[] = [];
   private readonly pins: HTMLElement[];
   private readonly caption = el('p', 'caption');
   private captionKey: Key | null = null;
@@ -131,7 +135,9 @@ export class Ui {
     const code = name(el('a', 'tool primary', icon(ICON.code), t(el('span'), 'codeButton')), 'lab');
     code.href = '#lab';
     code.hidden = sceneKey === 'lab';
-    tools.prepend(code);
+    const match = name(el('a', 'tool', icon(ICON.timer), t(el('span'), 'matchTitle')), 'matchTitle');
+    match.href = '#match';
+    tools.prepend(code, match);
     tools.append(robot, this.langBtn);
     header.append(tools, robotPanel, aboutPanel);
     this.scoreboard = new Scoreboard(teams, present);
@@ -155,6 +161,7 @@ export class Ui {
     name(this.demos, 'chooseDemo');
     const corner = el('div', 'corner', this.demos, legend);
     if (scenario.kinds?.includes('generic')) corner.append(t(el('p', 'invented'), 'invented'));
+    if (scenario.note) corner.append(t(el('p', 'assumed'), scenario.note));
     this.stage.append(this.canvas, ...this.labels, ...this.pins, corner, this.scoreboard.callouts);
     if (program) {
       this.stage.classList.add('code');
@@ -173,7 +180,7 @@ export class Ui {
     }
     this.call.hidden = this.slow.hidden = true;
     this.call.setAttribute('role', 'status');
-    if (scenario.calls?.length) { this.stage.classList.add('fouls'); this.stage.append(this.call, t(this.slow, 'slowMotion')); }
+    if (scenario.calls?.length || scenario.referee) { this.stage.classList.add('fouls'); this.stage.append(this.call, t(this.slow, 'slowMotion')); }
     this.toast.hidden = true;
     this.toast.setAttribute('role', 'status');
     this.stage.append(this.status, this.toast);
@@ -196,6 +203,7 @@ export class Ui {
       b.append(ltr(tm.number));
       const role = scenario.roles?.[present.indexOf(i)];
       if (role) b.append(' ', t(el('small'), role));
+      this.teamBtns.push(b);
       add(`robot:${i}`, name(b, tm.alliance === 'red' ? 'followRed' : 'followBlue', tm.number));
     });
 
@@ -250,6 +258,9 @@ export class Ui {
   }
   /** While a person drives, the picture follows real time: the player and its keys rest. */
   setLive(live: boolean) { this.live = live; if (live) this.toast.hidden = true; this.playerBox.inert = live; this.stage.parentElement?.classList.toggle('live', live); }
+
+  /** "Your code": the partner comes and goes. `i` = place in the list of robots of this demo. */
+  showRobot(i: number, team: number, on: boolean) { this.teamBtns[i]!.hidden = !on; this.scoreboard.setPresent(team, on); }
 
   setStatus(key: Key | null, detail = '') {
     this.status.hidden = key === null;
@@ -326,7 +337,7 @@ export class Ui {
       e.setAttribute('aria-label', s ? `${text(lang, k)} ${s}` : text(lang, k));
       if (e.classList.contains('tool')) e.title = text(lang, k);
     }
-    for (const [o, k] of this.options) o.textContent = text(lang, k);
+    for (const [o, k] of this.options) o.textContent = text(lang, sceneName(k));
     for (const [g, k] of this.groups) g.label = text(lang, k);
     this.scoreboard.setLang(lang);
     this.called = '';

@@ -5,7 +5,7 @@ import { fieldObstacles, gap, tightest } from '../src/collision';
 import type { Alliance, Vec3 } from '../src/data';
 import type { Game } from '../src/match/game';
 import { buildTape, stretch, type Tape } from '../src/match/tape';
-import { tapeFile, TAPES } from '../src/match/tapeList';
+import { tapeFile, GAMES } from '../src/match/tapeList';
 import { makeTape } from '../src/match/tapes';
 import { scoreLines, totals } from '../src/scoring';
 import { teams } from '../src/config/teams';
@@ -13,11 +13,11 @@ import { ballKinds } from '../src/state';
 import { text } from '../src/ui/i18n';
 import { field, robot } from './data';
 
-const games = new Map(TAPES.map((key) => [key, makeTape(key, field, robot)]));
+const games = new Map(GAMES.map((key) => [key, makeTape(key, field, robot)]));
 const kinds = ballKinds(field), R = (i: number) => (kinds[i] === 'pollen' ? 0.0356 : 0.046);
 const every = (game: Game, step: number, f: (t: number, s: ReturnType<Game['stateAt']>) => void) => { for (let t = game.begin; t <= game.end; t += step) f(t, game.stateAt(t)); };
 
-describe.each([...TAPES])('%s', (key) => {
+describe.each([...GAMES])('%s', (key) => {
   const { game, tape } = games.get(key)!;
 
   it('is the game in the file', () => {

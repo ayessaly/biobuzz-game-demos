@@ -21,7 +21,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
  * The field looks the same from both starts, so red and blue use the same program.
  * All distances are starting values. Launcher numbers come from goBILDA's example code.
  */
-@Autonomous(name = "StarterBot Route", group = "Lesson 09")
+@Autonomous(name = "StarterBot Route", group = "Lesson 09", preselectTeleOp = "StarterBot TeleOp")
 public class StarterBotRoute extends LinearOpMode {
 
     // ---- CHANGE THESE: your level, your distances in cm ----

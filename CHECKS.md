@@ -29,9 +29,19 @@ FIRST publishes no list of the most common fouls. These eight are our choice.
 ## "Your code": assumed or simplified
 - Weight, grip, motor and launch numbers are the estimates of `autosim/params.json`. Nothing was measured on a real robot.
 - The intake takes any POLLEN that touches the middle 26 cm of the front, up to 4. The real corners were not tested.
-- One red robot alone on the field. No NECTAR from the drive team, no other robots, no referee.
+- One red robot, alone or with a partner. No NECTAR from the drive team, no opponents, no referee.
+- The partner is a recording of its own program. It launches and its POLLEN counts, but it does not react to your robot. If the two touch, the page says so; they do not push each other.
+- FLOWER pickup is off at first. Switched on, the FLOWER gives one POLLEN every 0.9 s. That time is an assumption: goBILDA shows the pickup but gives no time, and nobody has timed it on a robot.
+- Loose POLLEN does not push the robot.
 - `long` numbers above 2^53 are not exact. Rumble and lights of the gamepad do nothing.
 - Joysticks were tested as simulated input, not with a real one.
+
+## Lessons 10 to 12
+- "Real code 5" (Route C and Partner C): 36 points in 100 of 100 runs with small changes of start, grip, battery and launch.
+- "Real code 6" (Partner D): 56 points in 96 of 100 runs, with the FLOWER assumption above.
+- "Practice match" counts a TIP at 3 POLLEN, then at every 8. This fits our programs, where the fourth launch of AUTO falls out with the first TIP. On a real field the referee looks at the HIVE. AUTO 4 in with LEAVE and PARK, TELEOP 19 in with PARK gives 79.
+- The sounds are our own tones, not the ones of FIRST.
+- "You are the referee" uses the eight penalty demos: eight fouls and four plays that are allowed.
 
 ## Assumed or simplified
 - **Weight that tips a HIVE:** POLLEN 3 units, NECTAR 5, tip at 24. It fits all published tests; other values would too.

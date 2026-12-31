@@ -56,6 +56,8 @@ export type CaptionKey = 'capStart' | 'capLaunch' | 'capEnough' | 'capTipped' | 
   | 'capRun' | 'capRunLaunch' | 'capRunDrive' | 'capRunEndLeave' | 'capRunEndNone' | 'capDuo' | 'capDuoSecond' | 'capDuoEnd' | 'capSide'
   | 'capNewStart' | 'capNewAuto' | 'capNewTeleop' | 'capNewMinute' | 'capNewEnd' | 'capStrongStart' | 'capStrongAuto' | 'capStrongTeleop' | 'capStrongMinute' | 'capStrongEnd'
   | 'capTransition' | 'capWhistle' | 'capRest'
+  | 'capPairStart' | 'capPairWait' | 'capPairFill' | 'capPairEnd' | 'capTwoFill' | 'capTwoPick' | 'capTwoAgain' | 'capTwoTip' | 'capTwoEnd' | 'noteFlower'
+  | 'capMatchReady' | 'capMatchAuto' | 'capMatchWait' | 'capMatchDrive' | 'capRefWatch' | 'capRefVote' | 'capRefOk'
   | 'capLab' | 'capLabWorking' | 'capLabInit' | 'capLabLive' | 'capLabReplay' | 'capLabError'
   | 'capG402Start' | 'capG402Wrong' | 'capG402Right' | 'capG403Start' | 'capG403Wrong' | 'capG403Right' | 'capG407Start' | 'capG407Wrong' | 'capG407Fix' | 'capG407Right'
   | 'capG408Start' | 'capG408Wrong' | 'capG408Fix' | 'capG408Right' | 'capG409Start' | 'capG409Wrong' | 'capG409Next' | 'capG409Right' | 'capG410Start' | 'capG410Way' | 'capG410Wrong' | 'capG410Wait' | 'capG410Right'
@@ -63,11 +65,11 @@ export type CaptionKey = 'capStart' | 'capLaunch' | 'capEnough' | 'capTipped' | 
 export type PinKey = 'red' | 'blue' | 'pinAudience' | 'pinFar' | 'hiveRed' | 'hiveBlue' | 'pinCellUp' | 'pinCellDown' | 'pollen' | 'nectarRed'
   | 'pinTop' | 'pinVolume' | 'pinBottom' | 'garden' | 'pinLoading' | 'pinArea' | 'pinStarter' | 'pinGeneric';
 export type RoleKey = 'roleHive' | 'roleHelp' | 'roleFlower';
-export type SceneKey = 'tour' | 'demoTip' | 'demoFlower' | 'demoGarden' | 'demoEnd' | 'runGobilda' | 'runPark' | 'runSide' | 'runDuo' | 'lab' | 'matchNew' | 'matchStrong'
+export type SceneKey = 'tour' | 'demoTip' | 'demoFlower' | 'demoGarden' | 'demoEnd' | 'runGobilda' | 'runPark' | 'runSide' | 'runDuo' | 'codeRoute' | 'codeTwoTips' | 'lab' | 'referee' | 'match' | 'matchNew' | 'matchStrong'
   | 'foulG402' | 'foulG403' | 'foulG407' | 'foulG408' | 'foulG409' | 'foulG410' | 'foulG421' | 'foulG426';
 
 /** Camera views. 'guided' follows the scenario's own list. */
-export type ViewId = 'guided' | 'overview' | 'top' | 'hives' | 'balls' | `hive:${Alliance}` | `flower:${string}` | `garden:${Alliance}` | `loading:${Alliance}` | `robot:${number}`;
+export type ViewId = 'guided' | 'overview' | 'top' | 'hives' | 'balls' | `hive:${Alliance}` | `flower:${string}` | `garden:${Alliance}` | `loading:${Alliance}` | `robot:${number}` | /** The same robot from its other side. */ `beside:${number}`;
 /** Something on the field that can be lit up. */
 export type Spot = `hive:${Alliance}` | `loading:${Alliance}` | `garden:${Alliance}` | `flower:${string}`;
 /** A name shown at a place in the picture, between two clip times. */
@@ -102,6 +104,10 @@ export interface Scenario {
   placed?: Placed[];
   /** Referee signals. */
   calls?: Call[];
+  /** The viewer is the referee: name, signals and explanations stay hidden until the answer. */
+  referee?: boolean;
+  /** An assumption that stays on the picture. */
+  note?: CaptionKey;
   /** Is this clip time shown in slow motion? */
   slow?(t: number): boolean;
   /** What is lit up at a clip time, apart from fresh points. */

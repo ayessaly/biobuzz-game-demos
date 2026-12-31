@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "tapes": "vite build --ssr scripts/tapes.ts --outDir node_modules/.autosim --logLevel error && node node_modules/.autosim/tapes.js",
+    "codes": "vite build --ssr scripts/codes.ts --outDir node_modules/.autosim --logLevel error && node node_modules/.autosim/codes.js",
     "autosim": "sh scripts/autosim.sh"
   },
   "dependencies": {
